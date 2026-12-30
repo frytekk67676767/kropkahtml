@@ -1,0 +1,2768 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark" data-quality="high">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>.html — Kropka HTML</title>
+  <meta name="description" content="Portal gier .html (Kropka HTML) współpracujący z bezpiecznym serwerem server.py przez tunel Cloudflare." />
+  <meta name="referrer" content="no-referrer" />
+  <style>
+    :root {
+      --font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, ui-monospace, monospace;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+
+      --green: #00b06f;
+      --green-hover: #00c97e;
+      --green-dim: rgba(0, 176, 111, 0.16);
+      --blue: #3b82f6;
+      --blue-hover: #60a5fa;
+      --blue-dim: rgba(59, 130, 246, 0.16);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-hover: #f87171;
+      --red-dim: rgba(239, 68, 68, 0.16);
+      --transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      --blur: blur(14px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0c0e14;
+      --bg-grad: radial-gradient(circle at 12% 8%, rgba(0, 176, 111, 0.10), transparent 36%),
+                 radial-gradient(circle at 88% 12%, rgba(59, 130, 246, 0.09), transparent 36%),
+                 #0c0e14;
+      --surface: #141821;
+      --surface-2: #1c2230;
+      --surface-3: #252d3f;
+      --header-bg: rgba(14, 17, 24, 0.88);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --muted: #8b9bb4;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
+      --input-bg: #0f131b;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f2f5f9;
+      --bg-grad: radial-gradient(circle at 10% 5%, rgba(0, 176, 111, 0.08), transparent 36%),
+                 radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.08), transparent 36%),
+                 #f2f5f9;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-3: #e2e8f0;
+      --header-bg: rgba(255, 255, 255, 0.92);
+      --border: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.10);
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --input-bg: #f8fafc;
+    }
+
+    html[data-quality="low"] * {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+    }
+    html[data-quality="low"] .game-card:hover { transform: none !important; }
+    html[data-quality="medium"] { --blur: blur(6px); }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font);
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--green); text-decoration: none; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* Ukryte pole pułapka honeypot (człowiek nie widzi i nie wypełnia) */
+    .hp-trap {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* Logo */
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      user-select: none;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--green), #008556);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      transform: rotate(-6deg);
+      flex-shrink: 0;
+    }
+    .brand-text { font-size: 20px; line-height: 1; }
+    .brand-dot { color: var(--green); }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--muted); display: block; margin-top: 2px; }
+
+    /* Buttons & Fields */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 13.5px;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; transform: none !important; }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--green-hover); transform: translateY(-1px); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-hover); transform: translateY(-1px); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: var(--red-hover); transform: translateY(-1px); }
+    .btn-ghost { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; }
+    .btn-xs { padding: 5px 9px; font-size: 11.5px; border-radius: 6px; }
+    .btn-block { width: 100%; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px var(--green-dim);
+    }
+    .textarea { resize: vertical; min-height: 84px; line-height: 1.45; }
+    .textarea.code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      min-height: 290px;
+      tab-size: 2;
+      line-height: 1.55;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .badge-web { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0, 176, 111, 0.35); }
+    .badge-desktop { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(59, 130, 246, 0.35); }
+    .badge-ok { background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-warn { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-danger { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge-muted { background: var(--surface-3); color: var(--muted); border: 1px solid var(--border); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-title { font-size: 18px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .panel-sub { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .alert-error { background: var(--red-dim); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    html[data-theme="light"] .alert-error { color: #b91c1c; }
+    .alert-success { background: var(--green-dim); border: 1px solid rgba(0, 176, 111, 0.35); color: #6ee7b7; }
+    html[data-theme="light"] .alert-success { color: #047857; }
+    .alert-info { background: var(--blue-dim); border: 1px solid rgba(59, 130, 246, 0.35); color: #93c5fd; }
+    html[data-theme="light"] .alert-info { color: #1d4ed8; }
+    .alert-warn { background: var(--amber-dim); border: 1px solid rgba(245, 158, 11, 0.35); color: #fcd34d; }
+    html[data-theme="light"] .alert-warn { color: #b45309; }
+
+    /* FPS overlay */
+    #fpsCounter {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 9000;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(10, 12, 18, 0.85);
+      border: 1px solid var(--green);
+      color: #00e68f;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    /* Auth / Gate Screen */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+    }
+    .auth-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .mini-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-2);
+    }
+    .mini-btn:hover { border-color: var(--green); }
+
+    .server-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 16px;
+    }
+    .server-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .server-row .input { flex: 1; min-width: 190px; font-family: var(--mono); font-size: 12.5px; padding: 9px 10px; }
+
+    .shield-steps {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 20px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    @media (max-width: 460px) {
+      .shield-steps { grid-template-columns: 1fr; gap: 6px; }
+    }
+    .shield-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .shield-step strong { color: var(--text-2); font-weight: 700; white-space: nowrap; }
+    .shield-step.ok strong { color: var(--green); }
+    .shield-step.err strong { color: var(--red); }
+
+    .entropy-bar-wrap {
+      height: 5px;
+      background: var(--surface-3);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .entropy-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.16s ease;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 5px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 8px;
+      border-radius: 6px;
+      transition: all var(--transition);
+    }
+    .auth-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    /* Header & Shell */
+    #appHeader {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      background: var(--header-bg);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      transition: all var(--transition);
+    }
+    .nav-tab:hover { background: var(--surface-2); color: var(--text); }
+    .nav-tab.active { background: var(--green-dim); color: var(--green); border-color: rgba(0, 176, 111, 0.3); }
+
+    .header-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .kropki-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .kropka-coin {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px 4px 5px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .avatar-circle.lg { width: 84px; height: 84px; font-size: 36px; }
+
+    main { max-width: 1360px; margin: 0 auto; padding: 22px 18px 104px; }
+
+    /* Hero & Toolbar */
+    .hero-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      background: linear-gradient(135deg, rgba(0, 176, 111, 0.13), rgba(59, 130, 246, 0.10));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .hero-banner h1 { margin: 0 0 4px; font-size: 24px; font-weight: 900; letter-spacing: -0.03em; }
+    .hero-banner p { margin: 0; color: var(--text-2); font-size: 13.5px; max-width: 620px; }
+    .hero-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 14px;
+      min-width: 82px;
+      text-align: center;
+    }
+    .stat-chip strong { display: block; font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .stat-chip span { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .search-wrap { position: relative; flex: 1; min-width: 210px; }
+    .search-wrap .input { padding-left: 14px; }
+    .filter-pills {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .filter-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+    .filter-pill.active-all { background: var(--surface-3); color: var(--text); }
+    .filter-pill.active-web { background: var(--green); color: #fff; }
+    .filter-pill.active-desktop { background: var(--blue); color: #fff; }
+
+    .tag-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; align-items: center; }
+    .tag-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .tag-btn.active { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+
+    /* Game Cards */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+      gap: 16px;
+    }
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+    .game-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .game-card.type-web:hover { border-color: rgba(0, 176, 111, 0.55); }
+    .game-card.type-desktop:hover { border-color: rgba(59, 130, 246, 0.55); }
+    .game-thumb {
+      height: 152px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
+    }
+    .game-thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .game-thumb .thumb-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(12,14,20,0.52) 0%, rgba(12,14,20,0.10) 45%, rgba(12,14,20,0.45) 100%);
+    }
+    .game-thumb .thumb-emoji { font-size: 52px; position: relative; z-index: 1; }
+    .thumb-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .thumb-badges .badge { background: rgba(12, 14, 20, 0.78); backdrop-filter: blur(8px); }
+    .game-body { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; gap: 7px; }
+    .game-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .game-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .game-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+    .card-tags { font-size: 11.5px; color: var(--muted); }
+    .game-actions { display: flex; gap: 7px; margin-top: 6px; }
+
+    /* Multi-file Editor Layout */
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .type-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .type-card {
+      padding: 13px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      text-align: left;
+    }
+    .type-card strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+    .type-card span { font-size: 12px; color: var(--muted); }
+    .type-card.active-web { border-color: var(--green); background: var(--green-dim); }
+    .type-card.active-desktop { border-color: var(--blue); background: var(--blue-dim); }
+
+    .multifile-shell {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--input-bg);
+      margin-bottom: 14px;
+    }
+    .multifile-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .file-tabs { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; align-items: center; }
+    .file-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .file-tab.active { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+    .file-tab .file-del {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 2px;
+      font-size: 12px;
+      line-height: 1;
+    }
+    .file-tab .file-del:hover { color: var(--red); }
+    .size-meter { font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
+    .size-meter.over { color: var(--red); font-weight: 700; }
+
+    .picker-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .emoji-opt {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+    }
+    .emoji-opt.active { border-color: var(--green); background: var(--green-dim); }
+    .grad-swatch {
+      width: 34px;
+      height: 26px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .grad-swatch.active { border-color: var(--text); }
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active { border-color: var(--text); }
+
+    /* Two-column utility */
+    .two-col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; align-items: start; }
+
+    /* Settings */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label strong { display: block; font-size: 14px; }
+    .setting-label span { font-size: 12.5px; color: var(--muted); }
+    .seg-control { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 3px; }
+    .seg-btn { border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 12.5px; padding: 6px 12px; border-radius: 6px; }
+    .seg-btn.active { background: var(--green); color: #fff; }
+    .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: var(--surface-3); border: 1px solid var(--border); border-radius: 99px; cursor: pointer; transition: var(--transition); }
+    .slider::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: var(--transition); }
+    .switch input:checked + .slider { background: var(--green); border-color: var(--green); }
+    .switch input:checked + .slider::before { transform: translateX(22px); }
+
+    /* Admin table rows */
+    .admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .admin-row-info { min-width: 0; flex: 1; }
+    .admin-row-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .admin-row-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(5, 7, 12, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-player { max-width: 1060px; height: 86vh; overflow: hidden; }
+    .modal-head {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .modal-head h3 { margin: 0; font-size: 16.5px; font-weight: 800; }
+    .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
+    .player-frame-wrap { flex: 1; background: #000; display: flex; }
+    #gameIframe { width: 100%; height: 100%; border: none; background: #090b10; }
+    .file-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      word-break: break-all;
+      margin-top: 6px;
+    }
+
+    /* Floating Live WebSocket Chat */
+    #chatWidget {
+      position: fixed;
+      right: 18px;
+      bottom: 0;
+      z-index: 700;
+      width: 356px;
+      max-width: calc(100vw - 16px);
+    }
+    .chat-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 15px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 14px 14px 0 0;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+    .chat-panel {
+      display: none;
+      flex-direction: column;
+      height: 410px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-top: none;
+      border-bottom: none;
+      box-shadow: var(--shadow);
+    }
+    #chatWidget.open .chat-panel { display: flex; }
+    .chat-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .chat-radar {
+      position: relative;
+      height: 82px;
+      background: var(--input-bg);
+      border-bottom: 1px solid var(--border);
+      cursor: crosshair;
+      overflow: hidden;
+    }
+    .radar-dot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: var(--green);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .radar-dot.other { background: var(--blue); }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .chat-msg {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      max-width: 88%;
+      word-break: break-word;
+    }
+    .chat-msg.me { align-self: flex-end; background: var(--green-dim); border-color: rgba(0, 176, 111, 0.35); }
+    .chat-msg.sys { align-self: center; background: transparent; border: none; color: var(--muted); font-size: 11.5px; padding: 2px 6px; }
+    .chat-msg-meta { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+    .chat-form {
+      display: flex;
+      gap: 6px;
+      padding: 8px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .chat-form .input { padding: 8px 10px; font-size: 12.5px; }
+
+    /* Toasts */
+    #toastContainer {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 700;
+      max-width: 340px;
+    }
+    .toast.error { border-color: rgba(239, 68, 68, 0.6); color: #fca5a5; }
+    html[data-theme="light"] .toast.error { color: #b91c1c; }
+    .toast.warn { border-color: rgba(245, 158, 11, 0.6); color: #fcd34d; }
+    html[data-theme="light"] .toast.warn { color: #b45309; }
+    .toast.blue { border-color: rgba(59, 130, 246, 0.6); color: #93c5fd; }
+    html[data-theme="light"] .toast.blue { color: #1d4ed8; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 960px) {
+      .editor-grid, .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .auth-card { padding: 18px; }
+      .shield-steps { grid-template-columns: 1fr; }
+      .user-pill .nick-hide { display: none; }
+      #chatWidget { right: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="fpsCounter" class="hidden">FPS: --</div>
+  <div id="toastContainer"></div>
+
+  <!-- ============================================
+       1. EKRAN BRAMKI + LOGOWANIA / REJESTRACJI
+       ============================================ -->
+  <section id="authScreen">
+    <div class="auth-card">
+      <div class="auth-top">
+        <div class="brand">
+          <div class="brand-mark">.h</div>
+          <div>
+            <span class="brand-text"><span class="brand-dot">.</span>html</span>
+            <span class="brand-sub" data-i18n="brandSub">Kropka HTML</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="mini-btn" id="authThemeBtn" aria-label="Zmień motyw">🌙</button>
+          <button type="button" class="mini-btn" id="authLangBtn">PL</button>
+        </div>
+      </div>
+
+      <!-- Adres tunelu Cloudflare -->
+      <div class="server-box">
+        <label for="tunnelUrlInput" style="display:block;font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:6px;" data-i18n="tunnelLabel">
+          Adres serwera (tunel Cloudflare lub localhost)
+        </label>
+        <div class="server-row">
+          <input id="tunnelUrlInput" class="input" type="url" placeholder="https://twoj-tunel.trycloudflare.com" autocomplete="url" />
+          <button type="button" class="btn btn-primary btn-sm" id="connectGateBtn" data-i18n="connectGateBtn">Połącz</button>
+        </div>
+        <div class="entropy-bar-wrap" title="Zebrane próbki biometrii ruchu myszy">
+          <div class="entropy-bar-fill" id="entropyBarFill"></div>
+        </div>
+        <div class="shield-steps">
+          <div class="shield-step" id="stepGpu"><span>WebGL GPU</span><strong>...</strong></div>
+          <div class="shield-step" id="stepEntropy"><span>Entropia ruchu</span><strong>0/16</strong></div>
+          <div class="shield-step" id="stepPow"><span>PoW SHA-256</span><strong>Oczekuje</strong></div>
+          <div class="shield-step" id="stepGate"><span>X-Gate-Key</span><strong>Brak</strong></div>
+        </div>
+      </div>
+
+      <div id="authAlert" class="alert alert-error hidden"></div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-mode="login" data-i18n="loginTab">Logowanie</button>
+        <button type="button" class="auth-tab" data-auth-mode="register" data-i18n="registerTab">Rejestracja</button>
+      </div>
+
+      <form id="authForm" autocomplete="off">
+        <!-- Ukryte pole pułapka honeypot -->
+        <div class="hp-trap" aria-hidden="true">
+          <label for="authHoneypot">Website</label>
+          <input id="authHoneypot" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="authNick" data-i18n="nickLabel">Nick (3–24 znaki: litery, cyfry, _, -)</label>
+          <input id="authNick" class="input" type="text" minlength="3" maxlength="24" required placeholder="np. CyberGracz" />
+        </div>
+        <div class="field">
+          <label for="authPass" data-i18n="passLabel">Hasło (min. 8 znaków przy rejestracji)</label>
+          <input id="authPass" class="input" type="password" minlength="1" maxlength="128" required placeholder="••••••••" />
+        </div>
+
+        <div id="registerAvatarRow" class="field hidden">
+          <label data-i18n="avatarQuickLabel">Kolor i symbol startowego awatara</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input id="regAvatarColor" type="color" value="#0f766e" style="width:44px;height:38px;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);padding:2px;" />
+            <select id="regAvatarSymbol" class="select" style="flex:1;">
+              <option value="dot">dot</option>
+              <option value="shield">shield</option>
+              <option value="cube">cube</option>
+              <option value="star">star</option>
+              <option value="bolt">bolt</option>
+              <option value="terminal">terminal</option>
+              <option value="hex">hex</option>
+              <option value="triangle">triangle</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-block" data-i18n="loginBtn">Zaloguj się</button>
+      </form>
+      <p style="margin:12px 0 0;font-size:12px;color:var(--muted);text-align:center;" data-i18n="gateHint">
+        Poruszaj naturalnie myszką po ekranie i kliknij „Połącz”, aby przejść tarczę anty-botową serwera.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================================
+       2. GŁÓWNA PLATFORMA
+       ============================================ -->
+  <div id="appShell" class="hidden">
+    <header id="appHeader">
+      <div class="header-inner">
+        <div class="brand" style="cursor:pointer;" data-nav="catalog">
+          <div class="brand-mark">.h</div>
+          <div>
+            <span class="brand-text"><span class="brand-dot">.</span>html</span>
+            <span class="brand-sub" data-i18n="brandSub">Kropka HTML</span>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Nawigacja główna">
+          <button type="button" class="nav-tab active" data-nav="catalog" data-i18n="navCatalog">Katalog gier</button>
+          <button type="button" class="nav-tab" data-nav="editor" data-i18n="navCreate">Edytor gier</button>
+          <button type="button" class="nav-tab" data-nav="admin" data-i18n="navAdmin">Panel admina</button>
+          <button type="button" class="nav-tab" data-nav="settings" data-i18n="navSettings">Ustawienia</button>
+        </nav>
+
+        <div class="header-right">
+          <div class="kropki-pill" title="Kropki">
+            <span class="kropka-coin"></span>
+            <span id="headerKropki">0</span>
+          </div>
+          <div class="user-pill">
+            <span class="avatar-circle" id="headerAvatar">•</span>
+            <span class="nick-hide" id="headerNick">Gracz</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn" data-i18n="logout">Wyloguj</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- WIDOK: KATALOG GIER -->
+      <section id="view-catalog" class="view-section">
+        <div class="hero-banner">
+          <div>
+            <h1 data-i18n="heroTitle">Witaj w .html (Kropka HTML)</h1>
+            <p data-i18n="heroDesc">Graj w wieloplikowe gry HTML + JS prosto w przeglądarce lub pobieraj tytuły Godot i Rust. Każda nowa gra daje +50 Kropek.</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-chip"><strong id="statTotalGames">0</strong><span data-i18n="statGames">Gier</span></div>
+            <div class="stat-chip"><strong id="statWebGames" style="color:var(--green);">0</strong><span>Web</span></div>
+            <div class="stat-chip"><strong id="statDesktopGames" style="color:var(--blue);">0</strong><span>Desktop</span></div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <input id="catalogSearch" class="input" type="search" placeholder="Szukaj tytułu, autora, silnika lub tagu..." />
+          </div>
+          <div class="filter-pills">
+            <button type="button" class="filter-pill active-all" data-filter="all" data-i18n="filterAll">Wszystkie</button>
+            <button type="button" class="filter-pill" data-filter="web">Web</button>
+            <button type="button" class="filter-pill" data-filter="desktop">Desktop</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="refreshGamesBtn">Odśwież</button>
+          <button type="button" class="btn btn-primary btn-sm" data-nav="editor">Nowa gra</button>
+        </div>
+
+        <div id="tagFilterBar" class="tag-filter-bar"></div>
+        <div id="gamesGrid" class="games-grid"></div>
+      </section>
+
+      <!-- WIDOK: WIELOPLIKOWY EDYTOR GIER -->
+      <section id="view-editor" class="view-section hidden">
+        <div class="editor-grid">
+          <div class="panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+              <h2 class="panel-title" style="margin:0;" id="editorHeading">Nowa gra</h2>
+              <button type="button" class="btn btn-ghost btn-xs hidden" id="cancelEditBtn">Anuluj edycję</button>
+            </div>
+            <p class="panel-sub" id="editorSub">Publikacja nowej gry dodaje +50 Kropek. Edycja wysyła grę ponownie do moderacji.</p>
+
+            <form id="gameEditorForm">
+              <div class="hp-trap" aria-hidden="true">
+                <label for="gameHoneypot">Website</label>
+                <input id="gameHoneypot" name="website" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="type-selector">
+                <button type="button" class="type-card active-web" data-game-type="web">
+                  <strong style="color:var(--green);">Web: HTML + JS + CSS</strong>
+                  <span>Wieloplikowa gra w sandbox iframe (+50 Kropek)</span>
+                </button>
+                <button type="button" class="type-card" data-game-type="desktop">
+                  <strong style="color:var(--blue);">Desktop: Godot / Rust</strong>
+                  <span>Link https:// + suma SHA-256 (+50 Kropek)</span>
+                </button>
+              </div>
+
+              <div class="two-col" style="gap:12px;">
+                <div class="field">
+                  <label for="gameTitleInput">Tytuł gry</label>
+                  <input id="gameTitleInput" class="input" type="text" minlength="2" maxlength="80" required placeholder="np. Neon Dodge" />
+                </div>
+                <div class="field">
+                  <label for="gameVersionInput">Wersja</label>
+                  <input id="gameVersionInput" class="input mono" type="text" maxlength="24" value="1.0.0" placeholder="1.0.0" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="gameDescInput">Opis gry</label>
+                <textarea id="gameDescInput" class="textarea" maxlength="1000" placeholder="Krótki opis rozgrywki, sterowania i celu..."></textarea>
+              </div>
+
+              <div class="field">
+                <label for="gameTagsInput">Tagi (oddzielone przecinkiem, maks. 8)</label>
+                <input id="gameTagsInput" class="input" type="text" maxlength="160" placeholder="np. arcade, 2d, pixel, clicker" />
+              </div>
+
+              <!-- Sekcja Web: edytor wieloplikowy -->
+              <div id="webEditorSection">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                  <label style="font-size:12.5px;font-weight:700;color:var(--text-2);">Pliki projektu (maks. 64 pliki, 1.5 MB)</label>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-ghost btn-xs" id="tplClickerBtn">Szablon: Clicker</button>
+                    <button type="button" class="btn btn-ghost btn-xs" id="tplBlankBtn">Szablon: 3 pliki</button>
+                  </div>
+                </div>
+                <div class="multifile-shell">
+                  <div class="multifile-bar">
+                    <div class="file-tabs" id="editorFileTabs"></div>
+                    <span class="size-meter" id="editorSizeMeter">0 B / 1.5 MB</span>
+                  </div>
+                  <div style="display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border);background:var(--surface);flex-wrap:wrap;">
+                    <input id="newFileNameInput" class="input mono" type="text" placeholder="np. js/engine.js lub style.css" style="flex:1;min-width:170px;padding:6px 10px;font-size:12px;" />
+                    <button type="button" class="btn btn-ghost btn-xs" id="addFileBtn">Dodaj plik</button>
+                  </div>
+                  <textarea id="editorFileContent" class="textarea code" style="border:none;border-radius:0;" spellcheck="false"></textarea>
+                </div>
+              </div>
+
+              <!-- Sekcja Desktop -->
+              <div id="desktopEditorSection" class="hidden">
+                <div class="field">
+                  <label for="desktopEngineSelect">Silnik</label>
+                  <select id="desktopEngineSelect" class="select">
+                    <option value="godot">Godot Engine</option>
+                    <option value="rust">Rust</option>
+                    <option value="other">Inny</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="desktopUrlInput">Bezpieczny adres pobierania (https://)</label>
+                  <input id="desktopUrlInput" class="input mono" type="url" maxlength="512" placeholder="https://example.com/gra_v1.zip" />
+                </div>
+                <div class="field">
+                  <label for="desktopChecksumInput">Suma kontrolna SHA-256 (opcjonalnie, 64 znaki hex)</label>
+                  <input id="desktopChecksumInput" class="input mono" type="text" maxlength="64" placeholder="64 znaki szesnastkowe" />
+                </div>
+              </div>
+
+              <button type="submit" id="saveGameBtn" class="btn btn-primary btn-block">Zapisz i opublikuj grę</button>
+            </form>
+          </div>
+
+          <!-- Podgląd i okładka -->
+          <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <h3 class="panel-title">Okładka i podgląd</h3>
+              <p class="panel-sub" style="margin-bottom:10px;">Ustaw emoji, gradient lub własny obraz PNG/JPEG/WebP (do 250 KB).</p>
+              <div id="editorPreviewCard"></div>
+            </div>
+
+            <div class="field" style="margin-bottom:4px;">
+              <label for="coverEmojiInput">Emoji okładki</label>
+              <input id="coverEmojiInput" class="input" type="text" maxlength="6" value="🚀" style="width:86px;text-align:center;font-size:20px;margin-bottom:6px;" />
+              <div class="picker-row" id="coverEmojiPicker"></div>
+            </div>
+
+            <div class="field" style="margin-bottom:4px;">
+              <label>Gradient tła</label>
+              <div class="picker-row" id="coverGradientPicker"></div>
+            </div>
+
+            <div class="field" style="margin-bottom:4px;">
+              <label for="coverUrlInput">Link do obrazu okładki (https://) lub plik lokalny</label>
+              <input id="coverUrlInput" class="input mono" type="url" placeholder="https://.../cover.png" />
+              <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap;">
+                <input id="coverFileInput" type="file" accept="image/png,image/jpeg,image/webp" style="font-size:12px;max-width:220px;" />
+                <button type="button" class="btn btn-ghost btn-xs" id="clearCoverBtn">Usuń obraz</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WIDOK: PANEL ADMINA (ZERO HASŁA W KODZIE) -->
+      <section id="view-admin" class="view-section hidden">
+        <div class="panel" style="max-width:940px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h2 class="panel-title">Panel administratora</h2>
+              <p class="panel-sub" style="margin-bottom:12px;">
+                Hasło nie jest zapisane w kodzie — weryfikacja odbywa się wyłącznie po stronie serwera (nagłówek <span class="mono">X-Admin-Pass</span>). 3 błędy = blokada 30 s.
+              </p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="adminLockBtn">Zablokuj panel</button>
+          </div>
+
+          <div id="adminAlert" class="alert alert-error hidden"></div>
+
+          <div id="adminLockedView" style="max-width:420px;">
+            <form id="adminLoginForm" autocomplete="off">
+              <div class="field">
+                <label for="adminPassInput">Hasło administratora (ADMIN_PASS z .env)</label>
+                <input id="adminPassInput" class="input" type="password" required placeholder="••••••••" />
+              </div>
+              <button type="submit" id="adminUnlockBtn" class="btn btn-blue">Zweryfikuj i odblokuj</button>
+            </form>
+          </div>
+
+          <div id="adminUnlockedView" class="hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+              <div class="alert alert-success" style="margin:0;">Odblokowano — sesja administratora przechowywana wyłącznie w pamięci RAM karty.</div>
+              <button type="button" class="btn btn-ghost btn-sm" id="adminRefreshBtn">Odśwież listę</button>
+            </div>
+            <div id="adminGamesList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WIDOK: USTAWIENIA -->
+      <section id="view-settings" class="view-section hidden">
+        <div class="panel" style="max-width:820px;">
+          <h2 class="panel-title">Ustawienia i połączenie</h2>
+          <p class="panel-sub">Konfiguracja tunelu Cloudflare, motywu, języka oraz parametrów wyświetlania.</p>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Aktywny serwer</strong>
+              <span class="mono" id="settingsTunnelDisplay">—</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost btn-sm" id="reinitGateBtn">Odnów Gate Key</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="changeServerBtn">Zmień tunel</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Motyw interfejsu</strong>
+              <span>Przełącz między ciemnym i jasnym stylem.</span>
+            </div>
+            <div class="seg-control">
+              <button type="button" class="seg-btn" data-set-theme="dark">Ciemny</button>
+              <button type="button" class="seg-btn" data-set-theme="light">Jasny</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Język interfejsu</strong>
+              <span>PL / EN</span>
+            </div>
+            <div class="seg-control">
+              <button type="button" class="seg-btn" data-set-lang="pl">PL</button>
+              <button type="button" class="seg-btn" data-set-lang="en">EN</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Jakość grafiki</strong>
+              <span>Wyłącz rozmycie i cienie na słabszych urządzeniach.</span>
+            </div>
+            <div class="seg-control">
+              <button type="button" class="seg-btn" data-set-quality="low">Niska</button>
+              <button type="button" class="seg-btn" data-set-quality="medium">Średnia</button>
+              <button type="button" class="seg-btn" data-set-quality="high">Wysoka</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Głośność efektów</strong>
+              <span id="volumeVal">70%</span>
+            </div>
+            <input id="volumeSlider" type="range" min="0" max="100" value="70" style="width:180px;accent-color:var(--green);" />
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Licznik FPS</strong>
+              <span>Wyświetla płynność animacji w lewym górnym rogu.</span>
+            </div>
+            <label class="switch">
+              <input id="fpsToggle" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- CZAT NA ŻYWO WEBSOCKET + POZYCJE GRACZY -->
+    <aside id="chatWidget">
+      <button type="button" class="chat-toggle" id="chatToggleBtn">
+        <span>Czat na żywo (<span id="wsOnlineCount">0</span>)</span>
+        <span id="chatChevron">▲</span>
+      </button>
+      <div class="chat-panel">
+        <div class="chat-status-bar">
+          <span id="wsStatusText">Rozłączono</span>
+          <button type="button" class="btn btn-ghost btn-xs" id="wsReconnectBtn">Połącz WS</button>
+        </div>
+        <div class="chat-radar" id="chatRadar" title="Kliknij, aby wysłać swoją pozycję w czasie rzeczywistym">
+          <div style="position:absolute;bottom:4px;left:8px;font-size:10px;color:var(--muted);pointer-events:none;">
+            Kliknij radar, aby udostępnić pozycję
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" class="input" type="text" maxlength="480" placeholder="Wiadomość (maks. 4 KB)..." />
+          <button type="submit" class="btn btn-primary btn-sm">Wyślij</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL: ODTWARZACZ GRY WEB (sandbox iframe) -->
+  <div id="playerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-player">
+      <div class="modal-head">
+        <h3 id="playerTitle">Gra</h3>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="btn btn-ghost btn-sm" id="playerReloadBtn">Restart</button>
+          <button type="button" class="btn btn-danger btn-sm" id="playerCloseBtn">Zamknij</button>
+        </div>
+      </div>
+      <div class="player-frame-wrap">
+        <iframe id="gameIframe" sandbox="allow-scripts allow-pointer-lock allow-modals" title="Podgląd gry"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GRA DESKTOPOWA -->
+  <div id="desktopModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="desktopModalTitle">Gra desktopowa</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="desktopCloseBtn">Zamknij</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0;color:var(--text-2);font-size:14px;" id="desktopModalDesc"></p>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">
+          Silnik: <strong id="desktopModalEngine">—</strong> · Wersja: <strong id="desktopModalVersion">—</strong>
+        </div>
+        <label style="font-size:12px;font-weight:700;color:var(--muted);">Adres pobierania (HTTPS):</label>
+        <div class="file-pill">
+          <span id="desktopModalUrl">—</span>
+          <a id="desktopDownloadLink" class="btn btn-blue btn-xs" target="_blank" rel="noopener noreferrer">Otwórz</a>
+        </div>
+        <div id="desktopChecksumWrap" class="hidden" style="margin-top:12px;">
+          <label style="font-size:12px;font-weight:700;color:var(--muted);">Suma kontrolna SHA-256:</label>
+          <div class="file-pill"><span id="desktopModalChecksum"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // KONFIGURACJA (zero haseł, tokeny i klucz admina tylko w pamięci RAM!)
+    // =========================================================================
+    const PREFS_KEY = "dothtml_client_prefs_v2";
+    const MAX_HTTP_BYTES = Math.floor(1.5 * 1024 * 1024);
+    const MAX_WS_BYTES = 4096;
+    const ALLOWED_EXTS = new Set([".html",".htm",".css",".js",".mjs",".json",".txt",".md",".svg",".glsl",".vert",".frag",".wgsl"]);
+    const SAFE_GRADIENTS = [
+      "linear-gradient(135deg,#064e3b,#00b06f)",
+      "linear-gradient(135deg,#065f46,#10b981)",
+      "linear-gradient(135deg,#134e4a,#00b06f)",
+      "linear-gradient(135deg,#1e3a8a,#3b82f6)",
+      "linear-gradient(135deg,#172554,#2563eb)",
+      "linear-gradient(135deg,#1e40af,#60a5fa)",
+      "linear-gradient(135deg,#312e81,#7c3aed)",
+      "linear-gradient(135deg,#78350f,#f59e0b)",
+    ];
+    const COVER_EMOJIS = ["🚀","🎮","⚡","💎","🔥","🏎️","⚔️","🧩","🌌","🏰","🤖","🎯","🐸","🕹️"];
+    const SYMBOL_GLYPHS = {
+      dot: "•", shield: "S", cube: "C", star: "★", bolt: "⚡", terminal: ">", hex: "H", triangle: "△"
+    };
+    const I18N = {
+      pl: {
+        brandSub: "Kropka HTML",
+        tunnelLabel: "Adres serwera (tunel Cloudflare lub localhost)",
+        connectGateBtn: "Połącz",
+        loginTab: "Logowanie",
+        registerTab: "Rejestracja",
+        nickLabel: "Nick (3–24 znaki: litery, cyfry, _, -)",
+        passLabel: "Hasło (min. 8 znaków przy rejestracji)",
+        loginBtn: "Zaloguj się",
+        registerBtn: "Utwórz konto",
+        logout: "Wyloguj",
+        navCatalog: "Katalog gier",
+        navCreate: "Edytor gier",
+        navAdmin: "Panel admina",
+        navSettings: "Ustawienia",
+        heroTitle: "Witaj w .html (Kropka HTML)",
+        heroDesc: "Graj w wieloplikowe gry HTML + JS prosto w przeglądarce lub pobieraj tytuły Godot i Rust. Każda nowa gra daje +50 Kropek.",
+        statGames: "Gier",
+        filterAll: "Wszystkie",
+        gateHint: "Poruszaj naturalnie myszką po ekranie i kliknij „Połącz”, aby przejść tarczę anty-botową serwera.",
+      },
+      en: {
+        brandSub: "Dot HTML",
+        tunnelLabel: "Server URL (Cloudflare tunnel or localhost)",
+        connectGateBtn: "Connect",
+        loginTab: "Sign In",
+        registerTab: "Sign Up",
+        nickLabel: "Nickname (3–24 chars: letters, digits, _, -)",
+        passLabel: "Password (min. 8 chars on sign up)",
+        loginBtn: "Sign In",
+        registerBtn: "Create Account",
+        logout: "Log Out",
+        navCatalog: "Games",
+        navCreate: "Editor",
+        navAdmin: "Admin",
+        navSettings: "Settings",
+        heroTitle: "Welcome to .html (Dot HTML)",
+        heroDesc: "Play multi-file HTML + JS games in a sandboxed iframe or browse Godot & Rust releases. Every new game grants +50 Dots.",
+        statGames: "Games",
+        filterAll: "All",
+        gateHint: "Move your mouse naturally across the page and click Connect to pass the anti-bot shield.",
+      }
+    };
+
+    const prefs = loadPrefs();
+    let apiBase = prefs.tunnelUrl || "";
+    let gateKey = "";            // Wyłącznie w pamięci RAM
+    let playerCode = "";
+    let sessionToken = "";       // Wyłącznie w pamięci RAM
+    let currentUser = null;      // { nick, kropki, avatar }
+    let adminPassMemory = "";    // Wyłącznie w pamięci RAM, nigdy w localStorage ani w kodzie
+    let games = [];
+    let currentFilter = "all";
+    let activeTag = "";
+    let authMode = "login";
+    let editorType = "web";
+    let editingGameId = null;
+    let editorFiles = createBlankFiles();
+    let activeEditorFile = "index.html";
+    let editorGradient = SAFE_GRADIENTS[0];
+    let editorCoverImage = "";
+    let activePlayerGame = null;
+    let ws = null;
+    let wsPlayers = new Map();
+    let myPlayerId = "";
+
+    // Biometria ruchu myszy & klawiatury (prawdziwe dane użytkownika)
+    const mousePoints = [];
+    const keyIntervals = [];
+    let entropyStartTs = null;
+    let lastKeyTs = null;
+    let lastMousePushTs = 0;
+    let detectedGpu = { renderer: "", vendor: "" };
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        const p = raw ? JSON.parse(raw) : {};
+        return {
+          tunnelUrl: typeof p.tunnelUrl === "string" ? p.tunnelUrl : "",
+          theme: p.theme === "light" ? "light" : "dark",
+          lang: p.lang === "en" ? "en" : "pl",
+          volume: Number.isFinite(p.volume) ? p.volume : 70,
+          quality: ["low","medium","high"].includes(p.quality) ? p.quality : "high",
+          showFps: Boolean(p.showFps),
+        };
+      } catch {
+        return { tunnelUrl: "", theme: "dark", lang: "pl", volume: 70, quality: "high", showFps: false };
+      }
+    }
+    function savePrefs() {
+      try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {}
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const t = (k) => (I18N[prefs.lang] && I18N[prefs.lang][k]) || I18N.pl[k] || k;
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeHttpUrl(url) {
+      try {
+        const u = new URL(String(url || "").trim());
+        return (u.protocol === "http:" || u.protocol === "https:") ? u.href : "";
+      } catch { return ""; }
+    }
+
+    function safeCoverSrc(val) {
+      const s = String(val || "").trim();
+      if (!s) return "";
+      if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s)) return s;
+      return safeHttpUrl(s);
+    }
+
+    function toast(msg, kind = "ok") {
+      const el = document.createElement("div");
+      el.className = "toast" + (kind === "error" ? " error" : kind === "warn" ? " warn" : kind === "blue" ? " blue" : "");
+      el.textContent = msg;
+      $("toastContainer").appendChild(el);
+      setTimeout(() => el.remove(), 3600);
+    }
+
+    function showAuthAlert(msg, kind = "error") {
+      const el = $("authAlert");
+      el.className = "alert alert-" + kind;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+    function clearAuthAlert() { $("authAlert").classList.add("hidden"); }
+
+    function setStep(id, label, stateClass = "") {
+      const el = $(id);
+      if (!el) return;
+      el.className = "shield-step" + (stateClass ? " " + stateClass : "");
+      el.querySelector("strong").textContent = label;
+    }
+
+    // =========================================================================
+    // WARSTWA 1: WebGL GPU Check
+    // =========================================================================
+    function detectWebgl() {
+      try {
+        const canvas = document.createElement("canvas");
+        const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+        if (!gl) return { renderer: "", vendor: "" };
+        const ext = gl.getExtension("WEBGL_debug_renderer_info");
+        if (ext) {
+          return {
+            renderer: String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || ""),
+            vendor: String(gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) || ""),
+          };
+        }
+        return {
+          renderer: String(gl.getParameter(gl.RENDERER) || ""),
+          vendor: String(gl.getParameter(gl.VENDOR) || ""),
+        };
+      } catch {
+        return { renderer: "", vendor: "" };
+      }
+    }
+
+    function initGpuStatus() {
+      detectedGpu = detectWebgl();
+      if (!detectedGpu.renderer) {
+        setStep("stepGpu", "Brak WebGL", "err");
+        return;
+      }
+      const bad = /swiftshader|llvmpipe|mesa\s*offscreen|virtualbox|vmware|headless|software\s+rasterizer|softpipe|svga3d|qemu/i.test(
+        detectedGpu.vendor + " " + detectedGpu.renderer
+      );
+      setStep("stepGpu", bad ? "Emulator GPU" : "OK", bad ? "err" : "ok");
+    }
+
+    // =========================================================================
+    // WARSTWA 2: Biometria zachowania (prawdziwe zdarzenia użytkownika)
+    // =========================================================================
+    function recordPointer(e) {
+      if (mousePoints.length >= 220) return;
+      const now = performance.now();
+      if (now - lastMousePushTs < 14) return;
+      if (entropyStartTs === null) entropyStartTs = now;
+      const last = mousePoints[mousePoints.length - 1];
+      const tRel = last ? Math.max(last.t + 0.1, now - entropyStartTs) : 0;
+      mousePoints.push({ x: Math.round(e.clientX), y: Math.round(e.clientY), t: Number(tRel.toFixed(2)) });
+      lastMousePushTs = now;
+      const count = mousePoints.length;
+      const pct = Math.min(100, Math.round((count / 16) * 100));
+      $("entropyBarFill").style.width = pct + "%";
+      if (!gateKey) {
+        setStep("stepEntropy", count >= 16 ? `Gotowe (${count})` : `${count}/16`, count >= 16 ? "ok" : "");
+      }
+    }
+    window.addEventListener("pointermove", recordPointer, { passive: true });
+    window.addEventListener("keydown", () => {
+      const now = performance.now();
+      if (lastKeyTs !== null && keyIntervals.length < 100) {
+        const d = now - lastKeyTs;
+        if (d > 0 && d < 10000) keyIntervals.push(Number(d.toFixed(2)));
+      }
+      lastKeyTs = now;
+    }, { passive: true });
+
+    // =========================================================================
+    // WARSTWA 3: Proof-of-Work SHA-256 (Web Crypto API)
+    // =========================================================================
+    async function sha256Hex(str) {
+      if (!crypto || !crypto.subtle) {
+        throw new Error("Wymagany HTTPS (GitHub Pages) lub localhost dla Web Crypto SHA-256.");
+      }
+      const data = new TextEncoder().encode(str);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function solvePow(challenge, prefix = "0000") {
+      for (let i = 0; i < 600000; i++) {
+        const nonce = String(i);
+        const digest = await sha256Hex(`${challenge}:${nonce}`);
+        if (digest.startsWith(prefix)) return { nonce, digest, attempts: i + 1 };
+        if (i > 0 && i % 600 === 0) {
+          setStep("stepPow", `${i} prób...`);
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+      throw new Error("Przekroczono limit obliczeń Proof-of-Work.");
+    }
+
+    // =========================================================================
+    // Komunikacja z server.py (tunel Cloudflare)
+    // =========================================================================
+    function normalizeTunnelUrl(raw) {
+      const trimmed = String(raw || "").trim().replace(/\/+$/, "");
+      if (!trimmed) throw new Error("Wpisz adres tunelu Cloudflare (np. https://xxx.trycloudflare.com).");
+      let parsed;
+      try { parsed = new URL(trimmed); } catch { throw new Error("Nieprawidłowy adres URL serwera."); }
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+        throw new Error("Adres serwera musi zaczynać się od https:// lub http://.");
+      }
+      return parsed.origin;
+    }
+
+    async function apiFetch(path, options = {}, requiresGate = true) {
+      if (!apiBase) throw new Error("Najpierw podaj adres tunelu Cloudflare.");
+      const headers = new Headers(options.headers || {});
+      if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+      if (requiresGate) {
+        if (!gateKey) throw new Error("Brak aktywnej przepustki X-Gate-Key. Kliknij „Połącz”.");
+        headers.set("X-Gate-Key", gateKey);
+      }
+      if (sessionToken && !headers.has("Authorization")) {
+        headers.set("Authorization", `Bearer ${sessionToken}`);
+      }
+      if (adminPassMemory && !headers.has("X-Admin-Pass")) {
+        headers.set("X-Admin-Pass", adminPassMemory);
+      }
+      const res = await fetch(`${apiBase}${path}`, { ...options, headers, credentials: "omit" });
+      let data = null;
+      try { data = await res.json(); } catch {}
+      if (!res.ok) {
+        const retry = res.headers.get("Retry-After");
+        const detail = (data && data.detail) || `Błąd serwera HTTP ${res.status}`;
+        const err = new Error(retry ? `${detail} (Retry-After: ${retry}s)` : detail);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    async function initGateHandshake() {
+      clearAuthAlert();
+      let origin;
+      try {
+        origin = normalizeTunnelUrl($("tunnelUrlInput").value);
+      } catch (e) {
+        showAuthAlert(e.message);
+        return false;
+      }
+      apiBase = origin;
+      prefs.tunnelUrl = origin;
+      savePrefs();
+      $("settingsTunnelDisplay").textContent = origin;
+
+      if (mousePoints.length < 14) {
+        showAuthAlert(`Poruszaj jeszcze myszką po ekranie (${mousePoints.length}/16 próbek), aby serwer zaakceptował biometrię.`, "warn");
+        return false;
+      }
+
+      const btn = $("connectGateBtn");
+      btn.disabled = true;
+      btn.textContent = "Weryfikacja...";
+      try {
+        // 1. Sprawdź dostępność serwera
+        await apiFetch("/api/health", { method: "GET" }, false);
+
+        // 2. Pobierz wyzwanie PoW
+        setStep("stepPow", "Challenge...");
+        const chal = await apiFetch("/api/gate/challenge", { method: "GET" }, false);
+
+        // 3. Rozwiąż PoW SHA-256
+        const pow = await solvePow(chal.challenge, chal.difficulty || "0000");
+        setStep("stepPow", `OK (${pow.attempts})`, "ok");
+
+        // 4. Wyślij pełny pakiet anty-botowy do POST /api/gate/init
+        const duration = Math.max(450, mousePoints[mousePoints.length - 1].t);
+        const ptsPayload = mousePoints.slice(0, 180).map(p => [p.x, p.y, p.t]);
+        const initRes = await apiFetch("/api/gate/init", {
+          method: "POST",
+          body: JSON.stringify({
+            challenge: chal.challenge,
+            nonce: pow.nonce,
+            gpu_renderer: detectedGpu.renderer,
+            gpu_vendor: detectedGpu.vendor,
+            mouse_points: ptsPayload,
+            key_intervals: keyIntervals.slice(0, 80),
+            duration_ms: duration,
+            honeypot: $("authHoneypot").value || "",
+          }),
+        }, false);
+
+        gateKey = initRes.gate_key;
+        playerCode = initRes.player_code;
+        setStep("stepGate", gateKey, "ok");
+        setStep("stepEntropy", "OK", "ok");
+        showAuthAlert(`Bramka anty-botowa przeszła pomyślnie (klucz ${gateKey}). Możesz się zalogować.`, "success");
+        toast(`Połączono z serwerem (${gateKey})`, "ok");
+        return true;
+      } catch (e) {
+        setStep("stepGate", "Błąd", "err");
+        showAuthAlert(e.message || "Nie udało się połączyć z serwerem.");
+        return false;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t("connectGateBtn");
+      }
+    }
+
+    $("connectGateBtn").addEventListener("click", initGateHandshake);
+
+    // =========================================================================
+    // Logowanie, rejestracja, wylogowanie
+    // =========================================================================
+    document.querySelectorAll(".auth-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        authMode = tab.dataset.authMode;
+        document.querySelectorAll(".auth-tab").forEach(b => b.classList.toggle("active", b === tab));
+        $("registerAvatarRow").classList.toggle("hidden", authMode !== "register");
+        $("authSubmitBtn").textContent = authMode === "login" ? t("loginBtn") : t("registerBtn");
+        clearAuthAlert();
+      });
+    });
+
+    $("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAuthAlert();
+      if (!gateKey) {
+        const ok = await initGateHandshake();
+        if (!ok) return;
+      }
+      const nick = $("authNick").value.trim();
+      const password = $("authPass").value;
+      const honeypot = $("authHoneypot").value || "";
+
+      if (authMode === "register" && password.length < 8) {
+        showAuthAlert("Hasło przy rejestracji musi mieć co najmniej 8 znaków.");
+        return;
+      }
+
+      const btn = $("authSubmitBtn");
+      btn.disabled = true;
+      try {
+        const body = authMode === "register"
+          ? {
+              nick,
+              password,
+              avatar: {
+                color: $("regAvatarColor").value || "#0f766e",
+                symbol: $("regAvatarSymbol").value || "dot",
+                bio: "",
+              },
+              honeypot,
+            }
+          : { nick, password, honeypot };
+
+        const endpoint = authMode === "register" ? "/api/register" : "/api/login";
+        const data = await apiFetch(endpoint, { method: "POST", body: JSON.stringify(body) }, true);
+        sessionToken = data.token;
+        currentUser = { nick: data.nick, kropki: data.kropki, avatar: data.avatar || { color: "#0f766e", symbol: "dot", bio: "" } };
+        $("authPass").value = "";
+        enterApp();
+        toast(authMode === "register" ? `Konto utworzone! +${data.kropki} Kropek` : `Zalogowano jako ${data.nick}`);
+      } catch (err) {
+        if (err.status === 401 && /rotacj|wygas/i.test(err.message)) {
+          gateKey = "";
+          setStep("stepGate", "Wygasł", "err");
+        }
+        showAuthAlert(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function enterApp() {
+      $("authScreen").classList.add("hidden");
+      $("appShell").classList.remove("hidden");
+      $("settingsTunnelDisplay").textContent = apiBase;
+      renderHeader();
+      switchView("catalog");
+      loadGames();
+      connectWebSocket();
+    }
+
+    $("logoutBtn").addEventListener("click", async () => {
+      try { if (gateKey && sessionToken) await apiFetch("/api/logout", { method: "POST" }, true); } catch {}
+      disconnectWebSocket();
+      sessionToken = "";
+      currentUser = null;
+      adminPassMemory = "";
+      updateAdminUiState();
+      $("appShell").classList.add("hidden");
+      $("authScreen").classList.remove("hidden");
+      clearAuthAlert();
+    });
+
+    function renderHeader() {
+      if (!currentUser) return;
+      $("headerKropki").textContent = currentUser.kropki;
+      $("headerNick").textContent = currentUser.nick;
+      const av = $("headerAvatar");
+      const sym = (currentUser.avatar && currentUser.avatar.symbol) || "dot";
+      av.textContent = SYMBOL_GLYPHS[sym] || "•";
+      av.style.background = (currentUser.avatar && currentUser.avatar.color) || "#0f766e";
+    }
+
+    // Nawigacja
+    function switchView(view) {
+      document.querySelectorAll(".view-section").forEach(s => s.classList.add("hidden"));
+      $("view-" + view)?.classList.remove("hidden");
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.nav === view));
+      if (view === "editor") renderEditor();
+      if (view === "catalog") renderCatalog();
+      if (view === "admin") { updateAdminUiState(); if (adminPassMemory) loadAdminGames(); }
+    }
+    document.querySelectorAll("[data-nav]").forEach(el => {
+      el.addEventListener("click", () => switchView(el.dataset.nav));
+    });
+
+    // =========================================================================
+    // Katalog gier (tagi, okładki, wyszukiwanie, edycja własnych gier)
+    // =========================================================================
+    async function loadGames() {
+      try {
+        const res = await apiFetch("/api/games?include_files=false", { method: "GET" }, true);
+        games = Array.isArray(res.games) ? res.games : [];
+        renderCatalog();
+        if (adminPassMemory) renderAdminGames();
+      } catch (e) {
+        toast(e.message, "error");
+      }
+    }
+
+    function renderCatalog() {
+      const q = $("catalogSearch").value.trim().toLowerCase();
+      const webCount = games.filter(g => g.game_type === "web").length;
+      $("statTotalGames").textContent = games.length;
+      $("statWebGames").textContent = webCount;
+      $("statDesktopGames").textContent = games.length - webCount;
+
+      // Zbierz wszystkie unikalne tagi
+      const tagSet = new Set();
+      games.forEach(g => (Array.isArray(g.tags) ? g.tags : []).forEach(tg => tagSet.add(tg)));
+      const tagBar = $("tagFilterBar");
+      tagBar.innerHTML = "";
+      if (tagSet.size > 0) {
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "tag-btn" + (activeTag === "" ? " active" : "");
+        allBtn.textContent = "Wszystkie tagi";
+        allBtn.onclick = () => { activeTag = ""; renderCatalog(); };
+        tagBar.appendChild(allBtn);
+        Array.from(tagSet).sort().forEach(tg => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "tag-btn" + (activeTag === tg ? " active" : "");
+          b.textContent = "#" + tg;
+          b.onclick = () => { activeTag = (activeTag === tg ? "" : tg); renderCatalog(); };
+          tagBar.appendChild(b);
+        });
+      }
+
+      const filtered = games.filter(g => {
+        if (currentFilter !== "all" && g.game_type !== currentFilter) return false;
+        if (activeTag && !(Array.isArray(g.tags) && g.tags.includes(activeTag))) return false;
+        if (!q) return true;
+        const tagStr = (g.tags || []).join(" ").toLowerCase();
+        return g.title.toLowerCase().includes(q) ||
+               (g.description || "").toLowerCase().includes(q) ||
+               (g.author_nick || "").toLowerCase().includes(q) ||
+               (g.engine || "").toLowerCase().includes(q) ||
+               tagStr.includes(q);
+      });
+
+      const grid = $("gamesGrid");
+      grid.innerHTML = "";
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = games.length === 0
+          ? "Brak gier w katalogu. Dodaj pierwszą grę w zakładce Edytor gier (+50 Kropek)!"
+          : "Brak gier pasujących do wybranych filtrów.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(g => {
+        const isWeb = g.game_type === "web";
+        const isAuthor = currentUser && g.author_nick && g.author_nick.toLowerCase() === currentUser.nick.toLowerCase();
+        const card = document.createElement("article");
+        card.className = `game-card ${isWeb ? "type-web" : "type-desktop"}`;
+
+        const thumb = document.createElement("div");
+        thumb.className = "game-thumb";
+        thumb.style.background = g.cover_gradient || (isWeb ? SAFE_GRADIENTS[0] : SAFE_GRADIENTS[3]);
+        const imgSrc = safeCoverSrc(g.cover_image);
+        if (imgSrc) {
+          const img = document.createElement("img");
+          img.src = imgSrc;
+          img.alt = g.title;
+          img.referrerPolicy = "no-referrer";
+          thumb.appendChild(img);
+        }
+        const scrim = document.createElement("div");
+        scrim.className = "thumb-scrim";
+        thumb.appendChild(scrim);
+
+        const badges = document.createElement("div");
+        badges.className = "thumb-badges";
+        const typeBadge = document.createElement("span");
+        typeBadge.className = `badge ${isWeb ? "badge-web" : "badge-desktop"}`;
+        typeBadge.textContent = isWeb ? "HTML + JS" : (g.engine || "desktop").toUpperCase();
+        badges.appendChild(typeBadge);
+
+        const statusBadge = document.createElement("span");
+        statusBadge.className = `badge ${g.approved ? "badge-ok" : "badge-warn"}`;
+        statusBadge.textContent = g.approved ? "Zatwierdzona" : "Oczekuje";
+        badges.appendChild(statusBadge);
+        thumb.appendChild(badges);
+
+        if (!imgSrc) {
+          const emojiSpan = document.createElement("span");
+          emojiSpan.className = "thumb-emoji";
+          emojiSpan.textContent = g.cover_emoji || "🎮";
+          thumb.appendChild(emojiSpan);
+        }
+        thumb.onclick = () => launchGame(g.id);
+        card.appendChild(thumb);
+
+        const body = document.createElement("div");
+        body.className = "game-body";
+        const title = document.createElement("h3");
+        title.className = "game-title";
+        title.textContent = g.title;
+        body.appendChild(title);
+
+        const meta = document.createElement("div");
+        meta.className = "game-meta";
+        const authSpan = document.createElement("span");
+        authSpan.textContent = `autor: ${g.author_nick}`;
+        const verSpan = document.createElement("span");
+        verSpan.className = "mono";
+        verSpan.textContent = `v${g.version || "1.0.0"}`;
+        meta.append(authSpan, verSpan);
+        body.appendChild(meta);
+
+        const desc = document.createElement("p");
+        desc.className = "game-desc";
+        desc.textContent = g.description || "";
+        body.appendChild(desc);
+
+        if (Array.isArray(g.tags) && g.tags.length > 0) {
+          const tagsEl = document.createElement("div");
+          tagsEl.className = "card-tags";
+          tagsEl.textContent = g.tags.map(tg => "#" + tg).join(" · ");
+          body.appendChild(tagsEl);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "game-actions";
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = `btn ${isWeb ? "btn-primary" : "btn-blue"} btn-sm`;
+        playBtn.style.flex = "1";
+        playBtn.textContent = isWeb ? "Uruchom" : "Pobierz";
+        playBtn.onclick = () => launchGame(g.id);
+        actions.appendChild(playBtn);
+
+        if (isAuthor) {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn btn-ghost btn-sm";
+          editBtn.textContent = "Edytuj";
+          editBtn.onclick = () => openGameForEdit(g.id);
+          actions.appendChild(editBtn);
+        }
+
+        body.appendChild(actions);
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+    }
+
+    $("catalogSearch").addEventListener("input", renderCatalog);
+    $("refreshGamesBtn").addEventListener("click", loadGames);
+    document.querySelectorAll("[data-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach(b => {
+          b.className = "filter-pill" + (b === btn ? " active-" + currentFilter : "");
+        });
+        renderCatalog();
+      });
+    });
+
+    // =========================================================================
+    // Łączenie plików gry wieloplikowej HTML+CSS+JS w srcdoc (sandbox iframe)
+    // =========================================================================
+    function buildBundledSrcdoc(filesObj) {
+      const entryName = filesObj["index.html"] ? "index.html" : Object.keys(filesObj).find(k => k.endsWith(".html") || k.endsWith(".htm"));
+      if (!entryName) return "<!doctype html><body style='background:#0c0e14;color:#fff;font-family:sans-serif;padding:24px'>Brak pliku index.html w projekcie.</body>";
+      let html = filesObj[entryName];
+      // Wstrzyknij lokalne pliki CSS
+      html = html.replace(/<link[^>]+href=["'](?:\.\/)?([^"']+\.css)["'][^>]*>/gi, (full, path) => {
+        const key = path.replace(/^\.\//, "");
+        return Object.prototype.hasOwnProperty.call(filesObj, key)
+          ? `<style>\n${filesObj[key]}\n</style>`
+          : full;
+      });
+      // Wstrzyknij lokalne pliki JS
+      html = html.replace(/<script[^>]+src=["'](?:\.\/)?([^"']+\.(?:js|mjs))["'][^>]*>\s*<\/script>/gi, (full, path) => {
+        const key = path.replace(/^\.\//, "");
+        return Object.prototype.hasOwnProperty.call(filesObj, key)
+          ? `<script>\n${filesObj[key].replace(/<\/script/gi, "<\\/script")}\n<\/script>`
+          : full;
+      });
+      return html;
+    }
+
+    async function launchGame(gameId) {
+      try {
+        const game = await apiFetch(`/api/games/${encodeURIComponent(gameId)}`, { method: "GET" }, true);
+        if (game.game_type === "web") {
+          activePlayerGame = game;
+          $("playerTitle").textContent = `${game.cover_emoji || "🎮"} ${game.title}`;
+          $("gameIframe").srcdoc = buildBundledSrcdoc(game.files || {});
+          $("playerModal").classList.remove("hidden");
+        } else {
+          $("desktopModalTitle").textContent = `${game.cover_emoji || "🖥️"} ${game.title}`;
+          $("desktopModalDesc").textContent = game.description || "";
+          $("desktopModalEngine").textContent = game.engine || "other";
+          $("desktopModalVersion").textContent = game.version || "1.0.0";
+          const safeUrl = safeHttpUrl(game.download_url);
+          $("desktopModalUrl").textContent = safeUrl || "(nieprawidłowy adres)";
+          $("desktopDownloadLink").href = safeUrl || "#";
+          if (game.checksum_sha256) {
+            $("desktopChecksumWrap").classList.remove("hidden");
+            $("desktopModalChecksum").textContent = game.checksum_sha256;
+          } else {
+            $("desktopChecksumWrap").classList.add("hidden");
+          }
+          $("desktopModal").classList.remove("hidden");
+        }
+      } catch (e) {
+        toast(e.message, "error");
+      }
+    }
+
+    function closePlayer() {
+      $("playerModal").classList.add("hidden");
+      $("gameIframe").srcdoc = "";
+      activePlayerGame = null;
+    }
+    $("playerCloseBtn").addEventListener("click", closePlayer);
+    $("playerReloadBtn").addEventListener("click", () => {
+      if (activePlayerGame) $("gameIframe").srcdoc = buildBundledSrcdoc(activePlayerGame.files || {});
+    });
+    $("desktopCloseBtn").addEventListener("click", () => $("desktopModal").classList.add("hidden"));
+
+    // =========================================================================
+    // Wieloplikowy Edytor Gier + Tagi + Okładki
+    // =========================================================================
+    function createBlankFiles() {
+      return {
+        "index.html": `<!DOCTYPE html>\n<html lang="pl">\n<head>\n  <meta charset="UTF-8" />\n  <link rel="stylesheet" href="style.css" />\n</head>\n<body>\n  <main class="box">\n    <h1 id="score">0</h1>\n    <button id="btn">Kliknij mnie</button>\n  </main>\n  <script src="game.js"><\/script>\n</body>\n</html>`,
+        "style.css": `body { margin:0; height:100vh; display:grid; place-items:center; background:#0c0e14; color:#f1f5f9; font-family:system-ui,sans-serif; }\n.box { text-align:center; }\nbutton { padding:12px 24px; border:none; border-radius:10px; background:#00b06f; color:#fff; font-weight:800; cursor:pointer; }`,
+        "game.js": `let score = 0;\ndocument.getElementById("btn").addEventListener("click", () => {\n  score += 1;\n  document.getElementById("score").textContent = String(score);\n});`,
+      };
+    }
+
+    function createClickerFiles() {
+      return {
+        "index.html": `<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8"><link rel="stylesheet" href="style.css"></head><body><div class="hud"><b id="sc">0</b><span>Kropek</span></div><button id="dot">.html</button><button id="up">Ulepsz klik (15)</button><script src="main.js"><\/script></body></html>`,
+        "style.css": `body{margin:0;height:100vh;background:#090d12;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:system-ui,sans-serif}.hud b{font-size:44px;color:#00e08d;margin-right:8px}#dot{width:170px;height:170px;border-radius:50%;border:4px solid #34d399;background:#00b06f;color:#fff;font-size:32px;font-weight:900;cursor:pointer}#up{padding:10px 18px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;cursor:pointer}`,
+        "main.js": `let s=0,p=1,c=15;const sc=document.getElementById("sc"),up=document.getElementById("up");document.getElementById("dot").onclick=()=>{s+=p;sc.textContent=s;};up.onclick=()=>{if(s>=c){s-=c;p++;c=Math.round(c*1.7);sc.textContent=s;up.textContent="Ulepsz klik ("+c+")";}};`,
+      };
+    }
+
+    function initCoverPickers() {
+      const ep = $("coverEmojiPicker");
+      COVER_EMOJIS.forEach(em => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "emoji-opt";
+        b.textContent = em;
+        b.onclick = () => { $("coverEmojiInput").value = em; renderEditorPreview(); };
+        ep.appendChild(b);
+      });
+      const gp = $("coverGradientPicker");
+      SAFE_GRADIENTS.forEach(grad => {
+        const s = document.createElement("button");
+        s.type = "button";
+        s.className = "grad-swatch" + (grad === editorGradient ? " active" : "");
+        s.style.background = grad;
+        s.onclick = () => {
+          editorGradient = grad;
+          gp.querySelectorAll(".grad-swatch").forEach(el => el.classList.toggle("active", el === s));
+          renderEditorPreview();
+        };
+        gp.appendChild(s);
+      });
+    }
+
+    function computeEditorBytes() {
+      const enc = new TextEncoder();
+      let total = 0;
+      for (const content of Object.values(editorFiles)) total += enc.encode(content || "").length;
+      return total;
+    }
+
+    function renderEditor() {
+      const tabs = $("editorFileTabs");
+      tabs.innerHTML = "";
+      const names = Object.keys(editorFiles);
+      if (!names.includes(activeEditorFile)) activeEditorFile = names[0] || "";
+
+      names.forEach(name => {
+        const tab = document.createElement("div");
+        tab.className = "file-tab" + (name === activeEditorFile ? " active" : "");
+        tab.style.cursor = "pointer";
+        const label = document.createElement("span");
+        label.textContent = name;
+        label.onclick = () => { activeEditorFile = name; renderEditor(); };
+        tab.appendChild(label);
+        if (names.length > 1) {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "file-del";
+          del.textContent = "×";
+          del.setAttribute("aria-label", `Usuń plik ${name}`);
+          del.onclick = (e) => {
+            e.stopPropagation();
+            delete editorFiles[name];
+            if (activeEditorFile === name) activeEditorFile = Object.keys(editorFiles)[0] || "";
+            renderEditor();
+          };
+          tab.appendChild(del);
+        }
+        tabs.appendChild(tab);
+      });
+
+      $("editorFileContent").value = activeEditorFile ? (editorFiles[activeEditorFile] || "") : "";
+      const bytes = computeEditorBytes();
+      const meter = $("editorSizeMeter");
+      meter.textContent = `${(bytes / 1024).toFixed(1)} KB / 1.5 MB`;
+      meter.classList.toggle("over", bytes > MAX_HTTP_BYTES);
+      $("webEditorSection").classList.toggle("hidden", editorType !== "web");
+      $("desktopEditorSection").classList.toggle("hidden", editorType !== "desktop");
+      $("editorHeading").textContent = editingGameId ? "Edycja gry" : "Nowa gra";
+      $("cancelEditBtn").classList.toggle("hidden", !editingGameId);
+      renderEditorPreview();
+    }
+
+    function renderEditorPreview() {
+      const title = $("gameTitleInput").value.trim() || "Tytuł gry";
+      const desc = $("gameDescInput").value.trim() || "Krótki opis gry...";
+      const emoji = $("coverEmojiInput").value.trim() || "🎮";
+      const tags = $("gameTagsInput").value.split(",").map(s => s.trim()).filter(Boolean).slice(0, 8);
+      const wrap = $("editorPreviewCard");
+      wrap.innerHTML = "";
+      const card = document.createElement("article");
+      card.className = `game-card ${editorType === "web" ? "type-web" : "type-desktop"}`;
+      card.style.pointerEvents = "none";
+
+      const thumb = document.createElement("div");
+      thumb.className = "game-thumb";
+      thumb.style.background = editorGradient;
+      const src = safeCoverSrc(editorCoverImage || $("coverUrlInput").value);
+      if (src) {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = title;
+        img.referrerPolicy = "no-referrer";
+        thumb.appendChild(img);
+      }
+      const scrim = document.createElement("div");
+      scrim.className = "thumb-scrim";
+      thumb.appendChild(scrim);
+      if (!src) {
+        const em = document.createElement("span");
+        em.className = "thumb-emoji";
+        em.textContent = emoji;
+        thumb.appendChild(em);
+      }
+      card.appendChild(thumb);
+
+      const body = document.createElement("div");
+      body.className = "game-body";
+      const h = document.createElement("h3");
+      h.className = "game-title";
+      h.textContent = title;
+      const p = document.createElement("p");
+      p.className = "game-desc";
+      p.textContent = desc;
+      body.append(h, p);
+      if (tags.length) {
+        const tg = document.createElement("div");
+        tg.className = "card-tags";
+        tg.textContent = tags.map(x => "#" + x).join(" · ");
+        body.appendChild(tg);
+      }
+      card.appendChild(body);
+      wrap.appendChild(card);
+    }
+
+    $("editorFileContent").addEventListener("input", () => {
+      if (activeEditorFile) {
+        editorFiles[activeEditorFile] = $("editorFileContent").value;
+        const bytes = computeEditorBytes();
+        $("editorSizeMeter").textContent = `${(bytes / 1024).toFixed(1)} KB / 1.5 MB`;
+        $("editorSizeMeter").classList.toggle("over", bytes > MAX_HTTP_BYTES);
+      }
+    });
+
+    $("addFileBtn").addEventListener("click", () => {
+      const name = $("newFileNameInput").value.trim();
+      if (!name || name.startsWith("/") || name.includes("..") || name.includes("\\")) {
+        toast("Podaj bezpieczną ścieżkę względną (bez '..' i bez '/').", "error");
+        return;
+      }
+      const dot = name.lastIndexOf(".");
+      const ext = dot >= 0 ? name.slice(dot).toLowerCase() : "";
+      if (!ALLOWED_EXTS.has(ext)) {
+        toast(`Niedozwolone rozszerzenie (${ext || "brak"}).`, "error");
+        return;
+      }
+      if (Object.keys(editorFiles).length >= 64) {
+        toast("Maksymalnie 64 pliki w projekcie.", "error");
+        return;
+      }
+      if (!Object.prototype.hasOwnProperty.call(editorFiles, name)) {
+        editorFiles[name] = "";
+      }
+      activeEditorFile = name;
+      $("newFileNameInput").value = "";
+      renderEditor();
+    });
+
+    $("tplClickerBtn").addEventListener("click", () => {
+      editorFiles = createClickerFiles();
+      activeEditorFile = "index.html";
+      renderEditor();
+    });
+    $("tplBlankBtn").addEventListener("click", () => {
+      editorFiles = createBlankFiles();
+      activeEditorFile = "index.html";
+      renderEditor();
+    });
+
+    document.querySelectorAll("[data-game-type]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        editorType = btn.dataset.gameType;
+        document.querySelectorAll("[data-game-type]").forEach(b => {
+          b.className = "type-card" + (b === btn ? " active-" + editorType : "");
+        });
+        renderEditor();
+      });
+    });
+
+    ["gameTitleInput","gameDescInput","gameTagsInput","coverEmojiInput","coverUrlInput"].forEach(id => {
+      $(id).addEventListener("input", renderEditorPreview);
+    });
+
+    // Kompresja własnej okładki PNG/JPEG/WebP do <= 200 KB (brak SVG XSS)
+    $("coverFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!["image/png","image/jpeg","image/webp"].includes(file.type)) {
+        toast("Dozwolone wyłącznie pliki PNG, JPEG lub WebP.", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/webp", 0.8);
+          if (dataUrl.length > 330000) {
+            toast("Wybrany obraz po kompresji nadal przekracza limit 250 KB.", "error");
+            return;
+          }
+          editorCoverImage = dataUrl;
+          $("coverUrlInput").value = "";
+          renderEditorPreview();
+          toast("Okładka została wczytana i skompresowana.");
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("clearCoverBtn").addEventListener("click", () => {
+      editorCoverImage = "";
+      $("coverUrlInput").value = "";
+      $("coverFileInput").value = "";
+      renderEditorPreview();
+    });
+
+    function resetEditorForm() {
+      editingGameId = null;
+      $("gameTitleInput").value = "";
+      $("gameDescInput").value = "";
+      $("gameTagsInput").value = "";
+      $("gameVersionInput").value = "1.0.0";
+      $("desktopUrlInput").value = "";
+      $("desktopChecksumInput").value = "";
+      $("coverEmojiInput").value = "🚀";
+      $("coverUrlInput").value = "";
+      $("coverFileInput").value = "";
+      editorCoverImage = "";
+      editorFiles = createBlankFiles();
+      activeEditorFile = "index.html";
+      renderEditor();
+    }
+    $("cancelEditBtn").addEventListener("click", resetEditorForm);
+
+    async function openGameForEdit(gameId) {
+      try {
+        const g = await apiFetch(`/api/games/${encodeURIComponent(gameId)}`, { method: "GET" }, true);
+        editingGameId = g.id;
+        editorType = g.game_type;
+        document.querySelectorAll("[data-game-type]").forEach(b => {
+          b.className = "type-card" + (b.dataset.gameType === editorType ? " active-" + editorType : "");
+        });
+        $("gameTitleInput").value = g.title || "";
+        $("gameDescInput").value = g.description || "";
+        $("gameVersionInput").value = g.version || "1.0.0";
+        $("gameTagsInput").value = Array.isArray(g.tags) ? g.tags.join(", ") : "";
+        $("coverEmojiInput").value = g.cover_emoji || "🎮";
+        editorGradient = SAFE_GRADIENTS.includes(g.cover_gradient) ? g.cover_gradient : SAFE_GRADIENTS[0];
+        if (String(g.cover_image || "").startsWith("data:")) {
+          editorCoverImage = g.cover_image;
+          $("coverUrlInput").value = "";
+        } else {
+          editorCoverImage = "";
+          $("coverUrlInput").value = g.cover_image || "";
+        }
+        if (g.game_type === "web") {
+          editorFiles = (g.files && Object.keys(g.files).length > 0) ? { ...g.files } : createBlankFiles();
+          activeEditorFile = Object.keys(editorFiles)[0] || "index.html";
+        } else {
+          $("desktopEngineSelect").value = g.engine || "godot";
+          $("desktopUrlInput").value = g.download_url || "";
+          $("desktopChecksumInput").value = g.checksum_sha256 || "";
+        }
+        switchView("editor");
+      } catch (e) {
+        toast(e.message, "error");
+      }
+    }
+
+    $("gameEditorForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (editorType === "web" && computeEditorBytes() > MAX_HTTP_BYTES) {
+        toast("Łączny rozmiar plików gry przekracza 1.5 MB.", "error");
+        return;
+      }
+      const tags = $("gameTagsInput").value.split(",").map(s => s.trim()).filter(Boolean).slice(0, 8);
+      const payload = {
+        id: editingGameId || null,
+        title: $("gameTitleInput").value.trim(),
+        description: $("gameDescInput").value.trim(),
+        game_type: editorType,
+        engine: editorType === "web" ? "html" : $("desktopEngineSelect").value,
+        files: editorType === "web" ? editorFiles : {},
+        download_url: editorType === "desktop" ? $("desktopUrlInput").value.trim() : "",
+        checksum_sha256: editorType === "desktop" ? $("desktopChecksumInput").value.trim() : "",
+        version: $("gameVersionInput").value.trim() || "1.0.0",
+        tags,
+        cover_emoji: $("coverEmojiInput").value.trim() || "🎮",
+        cover_gradient: editorGradient,
+        cover_image: editorCoverImage || $("coverUrlInput").value.trim(),
+        honeypot: $("gameHoneypot").value || "",
+      };
+
+      const btn = $("saveGameBtn");
+      btn.disabled = true;
+      try {
+        const res = await apiFetch("/api/games", { method: "POST", body: JSON.stringify(payload) }, true);
+        if (currentUser && typeof res.kropki === "number") {
+          currentUser.kropki = res.kropki;
+          renderHeader();
+        }
+        toast(res.awarded_kropki > 0
+          ? `Gra zapisana! Otrzymujesz +${res.awarded_kropki} Kropek.`
+          : "Zmiany zapisane. Gra wysłana do moderacji."
+        );
+        resetEditorForm();
+        await loadGames();
+        switchView("catalog");
+      } catch (err) {
+        toast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // =========================================================================
+    // Panel Administratora (X-Admin-Pass w pamięci RAM, ZERO hasła w kodzie)
+    // =========================================================================
+    function updateAdminUiState() {
+      const unlocked = Boolean(adminPassMemory);
+      $("adminLockedView").classList.toggle("hidden", unlocked);
+      $("adminUnlockedView").classList.toggle("hidden", !unlocked);
+      $("adminLockBtn").classList.toggle("hidden", !unlocked);
+      if (!unlocked) $("adminAlert").classList.add("hidden");
+    }
+
+    $("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("adminAlert").classList.add("hidden");
+      const pass = $("adminPassInput").value;
+      const btn = $("adminUnlockBtn");
+      btn.disabled = true;
+      try {
+        await apiFetch("/api/admin/check", {
+          method: "POST",
+          headers: { "X-Admin-Pass": pass },
+        }, true);
+        adminPassMemory = pass;
+        $("adminPassInput").value = "";
+        updateAdminUiState();
+        toast("Panel administratora odblokowany.");
+        await loadAdminGames();
+      } catch (err) {
+        adminPassMemory = "";
+        $("adminAlert").textContent = err.message;
+        $("adminAlert").classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $("adminLockBtn").addEventListener("click", () => {
+      adminPassMemory = "";
+      updateAdminUiState();
+      loadGames();
+    });
+    $("adminRefreshBtn").addEventListener("click", loadAdminGames);
+
+    async function loadAdminGames() {
+      try {
+        const res = await apiFetch("/api/games?include_files=false", { method: "GET" }, true);
+        games = Array.isArray(res.games) ? res.games : [];
+        renderAdminGames();
+        renderCatalog();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    function renderAdminGames() {
+      const list = $("adminGamesList");
+      list.innerHTML = "";
+      if (games.length === 0) {
+        list.innerHTML = `<div class="empty-state">Brak gier w bazie danych.</div>`;
+        return;
+      }
+      games.forEach(g => {
+        const row = document.createElement("div");
+        row.className = "admin-row";
+        const info = document.createElement("div");
+        info.className = "admin-row-info";
+        const tLine = document.createElement("div");
+        tLine.className = "admin-row-title";
+        tLine.textContent = `${g.cover_emoji || "🎮"} ${g.title} `;
+        const st = document.createElement("span");
+        st.className = `badge ${g.approved ? "badge-ok" : "badge-warn"}`;
+        st.textContent = g.approved ? "Zatwierdzona" : "Oczekuje";
+        tLine.appendChild(st);
+
+        const meta = document.createElement("div");
+        meta.className = "admin-row-meta";
+        meta.textContent = `autor: ${g.author_nick} · ${g.game_type} (${g.engine}) · v${g.version || "1.0.0"}`;
+        info.append(tLine, meta);
+
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.gap = "6px";
+
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "btn btn-ghost btn-xs";
+        openBtn.textContent = "Podgląd";
+        openBtn.onclick = () => launchGame(g.id);
+        actions.appendChild(openBtn);
+
+        if (!g.approved) {
+          const appBtn = document.createElement("button");
+          appBtn.type = "button";
+          appBtn.className = "btn btn-primary btn-xs";
+          appBtn.textContent = "Zatwierdź";
+          appBtn.onclick = async () => {
+            try {
+              await apiFetch(`/api/admin/approve/${encodeURIComponent(g.id)}`, { method: "POST" }, true);
+              toast(`Zatwierdzono: ${g.title}`);
+              await loadAdminGames();
+            } catch (err) { toast(err.message, "error"); }
+          };
+          actions.appendChild(appBtn);
+        }
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger btn-xs";
+        delBtn.textContent = "Usuń";
+        delBtn.onclick = async () => {
+          try {
+            await apiFetch(`/api/admin/games/${encodeURIComponent(g.id)}`, { method: "DELETE" }, true);
+            toast(`Usunięto: ${g.title}`, "warn");
+            await loadAdminGames();
+          } catch (err) { toast(err.message, "error"); }
+        };
+        actions.appendChild(delBtn);
+
+        row.append(info, actions);
+        list.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // Czat na żywo WebSocket (WS /ws?key=<gateKey>) + radar pozycji
+    // =========================================================================
+    function addChatMessage(kind, sender, text, ts) {
+      const box = $("chatMessages");
+      const el = document.createElement("div");
+      el.className = "chat-msg" + (kind === "me" ? " me" : kind === "sys" ? " sys" : "");
+      if (kind !== "sys") {
+        const meta = document.createElement("div");
+        meta.className = "chat-msg-meta";
+        const timeStr = ts ? new Date(ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+        meta.textContent = timeStr ? `${sender} · ${timeStr}` : sender;
+        el.appendChild(meta);
+      }
+      const txt = document.createElement("div");
+      txt.textContent = text;
+      el.appendChild(txt);
+      box.appendChild(el);
+      while (box.children.length > 150) box.removeChild(box.firstChild);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderRadar() {
+      const radar = $("chatRadar");
+      radar.querySelectorAll(".radar-dot").forEach(n => n.remove());
+      wsPlayers.forEach((p, id) => {
+        const dot = document.createElement("div");
+        dot.className = "radar-dot" + (id === myPlayerId ? "" : " other");
+        const px = Math.max(8, Math.min(92, ((Number(p.x) || 0) / 100) * 100));
+        const py = Math.max(16, Math.min(82, ((Number(p.y) || 0) / 100) * 100));
+        dot.style.left = px + "%";
+        dot.style.top = py + "%";
+        dot.textContent = p.nick || p.player_code || "Gracz";
+        radar.appendChild(dot);
+      });
+      $("wsOnlineCount").textContent = String(wsPlayers.size);
+    }
+
+    function disconnectWebSocket() {
+      if (ws) { try { ws.close(); } catch {} ws = null; }
+      wsPlayers.clear();
+      renderRadar();
+      $("wsStatusText").textContent = "Rozłączono";
+    }
+
+    function connectWebSocket() {
+      disconnectWebSocket();
+      if (!apiBase || !gateKey) return;
+      const wsBase = apiBase.replace(/^https:/, "wss:").replace(/^http:/, "ws:");
+      const url = `${wsBase}/ws?key=${encodeURIComponent(gateKey)}`;
+      $("wsStatusText").textContent = "Łączenie...";
+      try {
+        ws = new WebSocket(url);
+      } catch {
+        $("wsStatusText").textContent = "Błąd WS";
+        return;
+      }
+      ws.onopen = () => {
+        $("wsStatusText").textContent = "Połączono";
+        if (sessionToken) {
+          wsSendJson({ type: "auth", token: sessionToken });
+        }
+      };
+      ws.onclose = (ev) => {
+        $("wsStatusText").textContent = ev.code === 1008 ? "Odrzucono klucz" : "Rozłączono";
+      };
+      ws.onerror = () => {
+        $("wsStatusText").textContent = "Błąd połączenia";
+      };
+      ws.onmessage = (ev) => {
+        let msg;
+        try { msg = JSON.parse(ev.data); } catch { return; }
+        if (msg.type === "welcome") {
+          myPlayerId = msg.id;
+          wsPlayers.clear();
+          (msg.players || []).forEach(p => wsPlayers.set(p.id, p));
+          renderRadar();
+          addChatMessage("sys", "", `Dołączono jako ${msg.nick}`);
+        } else if (msg.type === "join") {
+          wsPlayers.set(msg.id, { id: msg.id, nick: msg.nick, x: 50, y: 50 });
+          renderRadar();
+          addChatMessage("sys", "", `${msg.nick} dołączył(a)`);
+        } else if (msg.type === "leave") {
+          wsPlayers.delete(msg.id);
+          renderRadar();
+          addChatMessage("sys", "", `${msg.nick} opuścił(a) czat`);
+        } else if (msg.type === "nick_update") {
+          const p = wsPlayers.get(msg.id) || { id: msg.id, x: 50, y: 50 };
+          p.nick = msg.nick;
+          wsPlayers.set(msg.id, p);
+          renderRadar();
+        } else if (msg.type === "move") {
+          const p = wsPlayers.get(msg.id) || { id: msg.id, nick: msg.nick };
+          p.nick = msg.nick;
+          p.x = msg.x;
+          p.y = msg.y;
+          wsPlayers.set(msg.id, p);
+          renderRadar();
+        } else if (msg.type === "chat") {
+          const isMe = msg.id === myPlayerId;
+          addChatMessage(isMe ? "me" : "other", msg.nick, msg.text, msg.ts);
+        } else if (msg.type === "error") {
+          toast(msg.detail || "Błąd WebSocket", "error");
+        }
+      };
+    }
+
+    function wsSendJson(obj) {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+      const raw = JSON.stringify(obj);
+      if (new TextEncoder().encode(raw).length > MAX_WS_BYTES) {
+        toast("Wiadomość przekracza limit 4 KB.", "error");
+        return false;
+      }
+      ws.send(raw);
+      return true;
+    }
+
+    $("chatToggleBtn").addEventListener("click", () => {
+      const open = $("chatWidget").classList.toggle("open");
+      $("chatChevron").textContent = open ? "▼" : "▲";
+    });
+    $("wsReconnectBtn").addEventListener("click", connectWebSocket);
+    $("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = $("chatInput").value.trim();
+      if (!text) return;
+      if (wsSendJson({ type: "chat", text })) {
+        $("chatInput").value = "";
+      } else {
+        toast("Czat WebSocket nie jest połączony.", "warn");
+      }
+    });
+    $("chatRadar").addEventListener("click", (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(1));
+      const y = Number((((e.clientY - rect.top) / rect.height) * 100).toFixed(1));
+      if (wsSendJson({ type: "move", x, y, z: 0, rot: 0 })) {
+        const me = wsPlayers.get(myPlayerId) || { id: myPlayerId, nick: currentUser?.nick || "Ja" };
+        me.x = x; me.y = y;
+        wsPlayers.set(myPlayerId, me);
+        renderRadar();
+      }
+    });
+
+    // =========================================================================
+    // Ustawienia, motyw, język, FPS
+    // =========================================================================
+    function applyPrefs() {
+      document.documentElement.setAttribute("data-theme", prefs.theme);
+      document.documentElement.setAttribute("data-quality", prefs.quality);
+      document.documentElement.setAttribute("lang", prefs.lang);
+      $("authThemeBtn").textContent = prefs.theme === "dark" ? "🌙" : "☀️";
+      $("authLangBtn").textContent = prefs.lang.toUpperCase();
+      $("volumeSlider").value = String(prefs.volume);
+      $("volumeVal").textContent = `${prefs.volume}%`;
+      $("fpsToggle").checked = prefs.showFps;
+      $("fpsCounter").classList.toggle("hidden", !prefs.showFps);
+      document.querySelectorAll("[data-set-theme]").forEach(b => b.classList.toggle("active", b.dataset.setTheme === prefs.theme));
+      document.querySelectorAll("[data-set-lang]").forEach(b => b.classList.toggle("active", b.dataset.setLang === prefs.lang));
+      document.querySelectorAll("[data-set-quality]").forEach(b => b.classList.toggle("active", b.dataset.setQuality === prefs.quality));
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+      $("authSubmitBtn").textContent = authMode === "login" ? t("loginBtn") : t("registerBtn");
+    }
+
+    $("authThemeBtn").onclick = () => { prefs.theme = prefs.theme === "dark" ? "light" : "dark"; savePrefs(); applyPrefs(); };
+    $("authLangBtn").onclick = () => { prefs.lang = prefs.lang === "pl" ? "en" : "pl"; savePrefs(); applyPrefs(); };
+    document.querySelectorAll("[data-set-theme]").forEach(b => b.onclick = () => { prefs.theme = b.dataset.setTheme; savePrefs(); applyPrefs(); });
+    document.querySelectorAll("[data-set-lang]").forEach(b => b.onclick = () => { prefs.lang = b.dataset.setLang; savePrefs(); applyPrefs(); });
+    document.querySelectorAll("[data-set-quality]").forEach(b => b.onclick = () => { prefs.quality = b.dataset.setQuality; savePrefs(); applyPrefs(); });
+    $("volumeSlider").addEventListener("input", (e) => { prefs.volume = Number(e.target.value); savePrefs(); applyPrefs(); });
+    $("fpsToggle").addEventListener("change", (e) => { prefs.showFps = e.target.checked; savePrefs(); applyPrefs(); });
+    $("reinitGateBtn").addEventListener("click", async () => {
+      if (await initGateHandshake()) connectWebSocket();
+    });
+    $("changeServerBtn").addEventListener("click", () => {
+      $("appShell").classList.add("hidden");
+      $("authScreen").classList.remove("hidden");
+    });
+
+    // Escape zamyka modale
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!$("playerModal").classList.contains("hidden")) closePlayer();
+        if (!$("desktopModal").classList.contains("hidden")) $("desktopModal").classList.add("hidden");
+      }
+    });
+
+    // Licznik FPS
+    let fpsFrames = 0, fpsLast = performance.now();
+    function fpsLoop(now) {
+      fpsFrames += 1;
+      if (now - fpsLast >= 500) {
+        if (prefs.showFps) $("fpsCounter").textContent = "FPS: " + Math.round((fpsFrames * 1000) / (now - fpsLast));
+        fpsFrames = 0;
+        fpsLast = now;
+      }
+      requestAnimationFrame(fpsLoop);
+    }
+    requestAnimationFrame(fpsLoop);
+
+    // Start
+    if (apiBase) $("tunnelUrlInput").value = apiBase;
+    initGpuStatus();
+    initCoverPickers();
+    applyPrefs();
+    renderEditor();
+  })();
+  </script>
+</body>
+</html>
