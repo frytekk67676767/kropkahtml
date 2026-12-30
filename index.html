@@ -261,11 +261,11 @@
     }
     .auth-card {
       width: 100%;
-      max-width: 520px;
+      max-width: 500px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
-      padding: 26px;
+      padding: 22px 24px;
       box-shadow: var(--shadow);
       position: relative;
       overflow: hidden;
@@ -295,46 +295,133 @@
     }
     .mini-btn:hover { border-color: var(--green); }
 
-    .server-box {
+    /* Compact Gate Status Bar (player-friendly auth screen) */
+    .gate-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .gate-status-bar.ok { border-color: rgba(0, 176, 111, 0.45); background: var(--green-dim); color: var(--text); }
+    .gate-status-bar.warn { border-color: rgba(245, 158, 11, 0.45); background: var(--amber-dim); color: var(--text); }
+    .gate-status-bar.err { border-color: rgba(239, 68, 68, 0.45); background: var(--red-dim); color: var(--text); }
+    .gate-status-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .gate-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+    .gate-status-bar.ok .gate-dot { background: var(--green); }
+    .gate-status-bar.err .gate-dot { background: var(--red); }
+    .gate-status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 460px) {
+      .gate-status-text { white-space: normal; }
+    }
+
+    /* Visual 3x3 Captcha */
+    .captcha-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 13px;
-      margin-bottom: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
     }
-    .server-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .server-row .input { flex: 1; min-width: 190px; font-family: var(--mono); font-size: 12.5px; padding: 9px 10px; }
-
-    .shield-steps {
+    .captcha-box.solved {
+      border-color: rgba(0, 176, 111, 0.5);
+    }
+    .captcha-box.error {
+      border-color: rgba(239, 68, 68, 0.55);
+      animation: captchaShake 0.28s ease;
+    }
+    @keyframes captchaShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .captcha-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-2);
+    }
+    .captcha-head strong { color: var(--green); }
+    .captcha-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px 20px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .captcha-tile {
+      aspect-ratio: 1 / 0.64;
+      min-height: 46px;
+      border: 2px solid var(--border);
+      background: var(--input-bg);
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      line-height: 1;
+      transition: transform var(--transition), border-color var(--transition), background var(--transition);
+      user-select: none;
+    }
+    .captcha-tile:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .captcha-tile.selected {
+      border-color: var(--green);
+      background: var(--green-dim);
+      box-shadow: 0 0 0 2px rgba(0, 176, 111, 0.25);
+    }
+    .captcha-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11.5px;
       color: var(--muted);
     }
-    @media (max-width: 460px) {
-      .shield-steps { grid-template-columns: 1fr; gap: 6px; }
+    .captcha-refresh {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .shield-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .shield-step strong { color: var(--text-2); font-weight: 700; white-space: nowrap; }
-    .shield-step.ok strong { color: var(--green); }
-    .shield-step.err strong { color: var(--red); }
+    .captcha-refresh:hover { border-color: var(--green); color: var(--text); }
 
-    .entropy-bar-wrap {
-      height: 5px;
-      background: var(--surface-3);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 10px;
+    /* Advanced Settings Server Input */
+    .settings-api-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-top: 8px;
     }
-    .entropy-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--green);
-      transition: width 0.16s ease;
+    .settings-api-row .input {
+      flex: 1;
+      min-width: 220px;
+      font-family: var(--mono);
+      font-size: 12.5px;
     }
 
     .auth-tabs {
@@ -936,24 +1023,13 @@
         </div>
       </div>
 
-      <!-- Adres tunelu Cloudflare -->
-      <div class="server-box">
-        <label for="tunnelUrlInput" style="display:block;font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:6px;" data-i18n="tunnelLabel">
-          Adres serwera (tunel Cloudflare lub localhost)
-        </label>
-        <div class="server-row">
-          <input id="tunnelUrlInput" class="input" type="url" placeholder="https://twoj-tunel.trycloudflare.com" autocomplete="url" />
-          <button type="button" class="btn btn-primary btn-sm" id="connectGateBtn" data-i18n="connectGateBtn">Połącz</button>
+      <!-- Kompaktowy pasek statusu połączenia (adres serwera przeniesiony do Ustawień) -->
+      <div class="gate-status-bar warn" id="gateStatusBar" role="status" aria-live="polite">
+        <div class="gate-status-main">
+          <span class="gate-dot" aria-hidden="true"></span>
+          <span class="gate-status-text" id="gateStatusText">Łączenie z serwerem…</span>
         </div>
-        <div class="entropy-bar-wrap" title="Zebrane próbki biometrii ruchu myszy">
-          <div class="entropy-bar-fill" id="entropyBarFill"></div>
-        </div>
-        <div class="shield-steps">
-          <div class="shield-step" id="stepGpu"><span>WebGL GPU</span><strong>...</strong></div>
-          <div class="shield-step" id="stepEntropy"><span>Entropia ruchu</span><strong>0/16</strong></div>
-          <div class="shield-step" id="stepPow"><span>PoW SHA-256</span><strong>Oczekuje</strong></div>
-          <div class="shield-step" id="stepGate"><span>X-Gate-Key</span><strong>Brak</strong></div>
-        </div>
+        <button type="button" class="mini-btn hidden" id="gateRetryBtn" data-i18n="retryBtn">Ponów</button>
       </div>
 
       <div id="authAlert" class="alert alert-error hidden"></div>
@@ -971,11 +1047,11 @@
         </div>
 
         <div class="field">
-          <label for="authNick" data-i18n="nickLabel">Nick (3–24 znaki: litery, cyfry, _, -)</label>
+          <label for="authNick" data-i18n="nickLabel">Nick</label>
           <input id="authNick" class="input" type="text" minlength="3" maxlength="24" required placeholder="np. CyberGracz" />
         </div>
         <div class="field">
-          <label for="authPass" data-i18n="passLabel">Hasło (min. 8 znaków przy rejestracji)</label>
+          <label for="authPass" data-i18n="passLabel">Hasło</label>
           <input id="authPass" class="input" type="password" minlength="1" maxlength="128" required placeholder="••••••••" />
         </div>
 
@@ -996,11 +1072,21 @@
           </div>
         </div>
 
+        <!-- Wizualna Captcha 3×3 (naturalnie zbiera też ruchy myszy do biometrii) -->
+        <div class="captcha-box" id="captchaBox">
+          <div class="captcha-head">
+            <span id="captchaPrompt">Zaznacz wszystkie kafelki z ikoną: <strong id="captchaTargetLabel">★</strong></span>
+            <span class="mono" id="captchaBadge" style="font-size:11px;color:var(--muted);">0/3</span>
+          </div>
+          <div class="captcha-grid" id="captchaGrid" role="group" aria-label="Weryfikacja obrazkowa 3 na 3"></div>
+          <div class="captcha-foot">
+            <span id="captchaStatusText" data-i18n="captchaHint">Kliknij pasujące ikony, aby potwierdzić, że jesteś człowiekiem.</span>
+            <button type="button" class="captcha-refresh" id="captchaRefreshBtn" aria-label="Nowa captcha">↻ Nowe</button>
+          </div>
+        </div>
+
         <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-block" data-i18n="loginBtn">Zaloguj się</button>
       </form>
-      <p style="margin:12px 0 0;font-size:12px;color:var(--muted);text-align:center;" data-i18n="gateHint">
-        Poruszaj naturalnie myszką po ekranie i kliknij „Połącz”, aby przejść tarczę anty-botową serwera.
-      </p>
     </div>
   </section>
 
@@ -1242,9 +1328,21 @@
               <strong>Aktywny serwer</strong>
               <span class="mono" id="settingsTunnelDisplay">—</span>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span class="badge badge-muted mono" id="settingsGateBadge">Brak klucza</span>
               <button type="button" class="btn btn-ghost btn-sm" id="reinitGateBtn">Odnów Gate Key</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="changeServerBtn">Zmień tunel</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label" style="width:100%;">
+              <strong>Zaawansowane: Własny adres serwera API</strong>
+              <span>Zostaw domyślny, jeśli grasz na oficjalnym serwerze. Zmiana dotyczy wyłącznie tej przeglądarki.</span>
+              <div class="settings-api-row">
+                <input id="settingsApiInput" class="input" type="url" placeholder="https://acer.tailcdc468.ts.net" autocomplete="url" />
+                <button type="button" class="btn btn-primary btn-sm" id="saveCustomApiBtn">Zapisz i połącz</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="resetDefaultApiBtn">Domyślny</button>
+              </div>
             </div>
           </div>
 
@@ -1377,9 +1475,11 @@
     // =========================================================================
     // KONFIGURACJA (zero haseł, tokeny i klucz admina tylko w pamięci RAM!)
     // =========================================================================
+    const DEFAULT_API = "https://acer." + "tailcdc468.ts.net";
     const PREFS_KEY = "dothtml_client_prefs_v2";
     const MAX_HTTP_BYTES = Math.floor(1.5 * 1024 * 1024);
     const MAX_WS_BYTES = 4096;
+    const MIN_ENTROPY_POINTS = 16;
     const ALLOWED_EXTS = new Set([".html",".htm",".css",".js",".mjs",".json",".txt",".md",".svg",".glsl",".vert",".frag",".wgsl"]);
     const SAFE_GRADIENTS = [
       "linear-gradient(135deg,#064e3b,#00b06f)",
@@ -1395,17 +1495,27 @@
     const SYMBOL_GLYPHS = {
       dot: "•", shield: "S", cube: "C", star: "★", bolt: "⚡", terminal: ">", hex: "H", triangle: "△"
     };
+    const CAPTCHA_CATEGORIES = [
+      { id: "star", icon: "★", pl: "gwiazdka", en: "star" },
+      { id: "rocket", icon: "🚀", pl: "rakieta", en: "rocket" },
+      { id: "diamond", icon: "◆", pl: "diament", en: "diamond" },
+      { id: "bolt", icon: "⚡", pl: "błyskawica", en: "bolt" },
+      { id: "shield", icon: "🛡️", pl: "tarcza", en: "shield" },
+      { id: "key", icon: "🔑", pl: "klucz", en: "key" },
+    ];
     const I18N = {
       pl: {
         brandSub: "Kropka HTML",
-        tunnelLabel: "Adres serwera (tunel Cloudflare lub localhost)",
-        connectGateBtn: "Połącz",
+        retryBtn: "Ponów",
         loginTab: "Logowanie",
         registerTab: "Rejestracja",
-        nickLabel: "Nick (3–24 znaki: litery, cyfry, _, -)",
-        passLabel: "Hasło (min. 8 znaków przy rejestracji)",
+        nickLabel: "Nick",
+        passLabel: "Hasło",
+        avatarQuickLabel: "Kolor i symbol startowego awatara",
+        captchaHint: "Kliknij pasujące ikony, aby potwierdzić, że jesteś człowiekiem.",
+        captchaRefresh: "↻ Nowe",
         loginBtn: "Zaloguj się",
-        registerBtn: "Utwórz konto",
+        registerBtn: "Załóż konto",
         logout: "Wyloguj",
         navCatalog: "Katalog gier",
         navCreate: "Edytor gier",
@@ -1415,16 +1525,17 @@
         heroDesc: "Graj w wieloplikowe gry HTML + JS prosto w przeglądarce lub pobieraj tytuły Godot i Rust. Każda nowa gra daje +50 Kropek.",
         statGames: "Gier",
         filterAll: "Wszystkie",
-        gateHint: "Poruszaj naturalnie myszką po ekranie i kliknij „Połącz”, aby przejść tarczę anty-botową serwera.",
       },
       en: {
         brandSub: "Dot HTML",
-        tunnelLabel: "Server URL (Cloudflare tunnel or localhost)",
-        connectGateBtn: "Connect",
+        retryBtn: "Retry",
         loginTab: "Sign In",
         registerTab: "Sign Up",
-        nickLabel: "Nickname (3–24 chars: letters, digits, _, -)",
-        passLabel: "Password (min. 8 chars on sign up)",
+        nickLabel: "Nickname",
+        passLabel: "Password",
+        avatarQuickLabel: "Starter avatar color and symbol",
+        captchaHint: "Click the matching icons to confirm you are human.",
+        captchaRefresh: "↻ New",
         loginBtn: "Sign In",
         registerBtn: "Create Account",
         logout: "Log Out",
@@ -1436,12 +1547,15 @@
         heroDesc: "Play multi-file HTML + JS games in a sandboxed iframe or browse Godot & Rust releases. Every new game grants +50 Dots.",
         statGames: "Games",
         filterAll: "All",
-        gateHint: "Move your mouse naturally across the page and click Connect to pass the anti-bot shield.",
       }
     };
 
+    function stripTrailingSlash(url) {
+      return String(url || "").trim().replace(/\/+$/, "");
+    }
+
     const prefs = loadPrefs();
-    let apiBase = prefs.tunnelUrl || "";
+    let apiBase = stripTrailingSlash(prefs.customApiSaved && prefs.customApiUrl ? prefs.customApiUrl : DEFAULT_API);
     let gateKey = "";            // Wyłącznie w pamięci RAM
     let playerCode = "";
     let sessionToken = "";       // Wyłącznie w pamięci RAM
@@ -1462,6 +1576,17 @@
     let wsPlayers = new Map();
     let myPlayerId = "";
 
+    // Stan automatycznej bramki anty-botowej
+    let gpuBlocked = false;
+    let preparedPow = null;      // { challenge, nonce, expiresAt }
+    let powInFlight = false;
+    let gateInFlight = false;
+    let lastGateAttemptTs = 0;
+    let autoRetryTimer = null;
+
+    // Stan wizualnej Captchy 3×3
+    let captchaState = { targetId: "star", tiles: [], targetIndices: new Set(), selected: new Set(), solved: false };
+
     // Biometria ruchu myszy & klawiatury (prawdziwe dane użytkownika)
     const mousePoints = [];
     const keyIntervals = [];
@@ -1474,8 +1599,11 @@
       try {
         const raw = localStorage.getItem(PREFS_KEY);
         const p = raw ? JSON.parse(raw) : {};
+        // Ignoruj stare wartości p.tunnelUrl — używaj wyłącznie ręcznie zapisanego w Ustawieniach adresu
+        const hasManual = p.customApiSaved === true && typeof p.customApiUrl === "string" && p.customApiUrl.trim().length > 0;
         return {
-          tunnelUrl: typeof p.tunnelUrl === "string" ? p.tunnelUrl : "",
+          customApiUrl: hasManual ? stripTrailingSlash(p.customApiUrl) : "",
+          customApiSaved: hasManual,
           theme: p.theme === "light" ? "light" : "dark",
           lang: p.lang === "en" ? "en" : "pl",
           volume: Number.isFinite(p.volume) ? p.volume : 70,
@@ -1483,7 +1611,7 @@
           showFps: Boolean(p.showFps),
         };
       } catch {
-        return { tunnelUrl: "", theme: "dark", lang: "pl", volume: 70, quality: "high", showFps: false };
+        return { customApiUrl: "", customApiSaved: false, theme: "dark", lang: "pl", volume: 70, quality: "high", showFps: false };
       }
     }
     function savePrefs() {
@@ -1532,12 +1660,131 @@
     }
     function clearAuthAlert() { $("authAlert").classList.add("hidden"); }
 
-    function setStep(id, label, stateClass = "") {
-      const el = $(id);
-      if (!el) return;
-      el.className = "shield-step" + (stateClass ? " " + stateClass : "");
-      el.querySelector("strong").textContent = label;
+    function setGateStatus(kind, text, showRetry = false) {
+      const bar = $("gateStatusBar");
+      if (bar) bar.className = "gate-status-bar " + kind;
+      const txt = $("gateStatusText");
+      if (txt) txt.textContent = text;
+      const btn = $("gateRetryBtn");
+      if (btn) btn.classList.toggle("hidden", !showRetry);
+      const badge = $("settingsGateBadge");
+      if (badge) {
+        if (gateKey) {
+          badge.className = "badge badge-ok mono";
+          badge.textContent = gateKey;
+        } else if (kind === "err") {
+          badge.className = "badge badge-danger";
+          badge.textContent = prefs.lang === "en" ? "Error" : "Błąd";
+        } else {
+          badge.className = "badge badge-muted";
+          badge.textContent = prefs.lang === "en" ? "Verifying..." : "Weryfikacja...";
+        }
+      }
     }
+
+    // =========================================================================
+    // Wizualna Captcha 3×3 (naturalnie zbiera entropię myszy i kliknięć)
+    // =========================================================================
+    function generateCaptcha() {
+      const cats = [...CAPTCHA_CATEGORIES].sort(() => Math.random() - 0.5);
+      const target = cats[0];
+      const decoys = cats.slice(1);
+      const targetCount = Math.random() < 0.5 ? 3 : 4;
+      const items = [];
+      for (let i = 0; i < targetCount; i++) {
+        items.push({ catId: target.id, icon: target.icon, isTarget: true });
+      }
+      while (items.length < 9) {
+        const d = decoys[Math.floor(Math.random() * decoys.length)];
+        items.push({ catId: d.id, icon: d.icon, isTarget: false });
+      }
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      const targetIndices = new Set();
+      items.forEach((it, idx) => { if (it.isTarget) targetIndices.add(idx); });
+      captchaState = {
+        targetId: target.id,
+        targetIcon: target.icon,
+        targetLabelPl: target.pl,
+        targetLabelEn: target.en,
+        tiles: items,
+        targetIndices,
+        selected: new Set(),
+        solved: false,
+      };
+      renderCaptcha();
+    }
+
+    function renderCaptcha() {
+      const box = $("captchaBox");
+      const grid = $("captchaGrid");
+      if (!box || !grid) return;
+      const isEn = prefs.lang === "en";
+      const labelName = isEn ? captchaState.targetLabelEn : captchaState.targetLabelPl;
+      $("captchaPrompt").innerHTML = "";
+      const prefix = document.createTextNode(isEn ? "Select all tiles with: " : "Zaznacz wszystkie kafelki: ");
+      const strong = document.createElement("strong");
+      strong.textContent = `${captchaState.targetIcon} ${labelName}`;
+      $("captchaPrompt").append(prefix, strong);
+      $("captchaRefreshBtn").textContent = t("captchaRefresh");
+
+      const totalTargets = captchaState.targetIndices.size;
+      const isMatch = isCaptchaSelectionValid();
+      captchaState.solved = isMatch;
+      box.classList.toggle("solved", isMatch);
+      box.classList.remove("error");
+      $("captchaBadge").textContent = isMatch
+        ? (isEn ? "OK ✓" : "OK ✓")
+        : `${captchaState.selected.size}/${totalTargets}`;
+      $("captchaBadge").style.color = isMatch ? "var(--green)" : "var(--muted)";
+      $("captchaStatusText").textContent = isMatch
+        ? (isEn ? "Verification complete." : "Weryfikacja obrazkowa zaliczona.")
+        : t("captchaHint");
+
+      grid.innerHTML = "";
+      captchaState.tiles.forEach((tile, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "captcha-tile" + (captchaState.selected.has(idx) ? " selected" : "");
+        b.textContent = tile.icon;
+        b.setAttribute("aria-pressed", captchaState.selected.has(idx) ? "true" : "false");
+        const tileCat = CAPTCHA_CATEGORIES.find(c => c.id === tile.catId);
+        b.setAttribute("aria-label", `${isEn ? (tileCat?.en || "tile") : (tileCat?.pl || "kafelek")} ${idx + 1}`);
+        b.addEventListener("click", (ev) => {
+          recordSyntheticInteractionPoint(ev);
+          if (captchaState.selected.has(idx)) {
+            captchaState.selected.delete(idx);
+          } else {
+            captchaState.selected.add(idx);
+          }
+          renderCaptcha();
+          scheduleAutoGate(150);
+        });
+        grid.appendChild(b);
+      });
+    }
+
+    function isCaptchaSelectionValid() {
+      if (captchaState.selected.size !== captchaState.targetIndices.size) return false;
+      for (const idx of captchaState.targetIndices) {
+        if (!captchaState.selected.has(idx)) return false;
+      }
+      return true;
+    }
+
+    function markCaptchaError() {
+      const box = $("captchaBox");
+      box.classList.remove("error");
+      void box.offsetWidth;
+      box.classList.add("error");
+    }
+
+    $("captchaRefreshBtn").addEventListener("click", () => {
+      generateCaptcha();
+      scheduleAutoGate(200);
+    });
 
     // =========================================================================
     // WARSTWA 1: WebGL GPU Check
@@ -1566,34 +1813,57 @@
     function initGpuStatus() {
       detectedGpu = detectWebgl();
       if (!detectedGpu.renderer) {
-        setStep("stepGpu", "Brak WebGL", "err");
+        gpuBlocked = true;
+        setGateStatus("err", prefs.lang === "en" ? "WebGL GPU unavailable (required by server)" : "Brak sprzętowego WebGL GPU", false);
         return;
       }
-      const bad = /swiftshader|llvmpipe|mesa\s*offscreen|virtualbox|vmware|headless|software\s+rasterizer|softpipe|svga3d|qemu/i.test(
+      gpuBlocked = /swiftshader|llvmpipe|mesa\s*offscreen|virtualbox|vmware|headless|software\s+rasterizer|softpipe|svga3d|qemu/i.test(
         detectedGpu.vendor + " " + detectedGpu.renderer
       );
-      setStep("stepGpu", bad ? "Emulator GPU" : "OK", bad ? "err" : "ok");
+      if (gpuBlocked) {
+        setGateStatus("err", prefs.lang === "en" ? "Software/VM GPU detected — server may reject connection" : "Wykryto emulator GPU (VPS/VM)", true);
+      }
     }
 
     // =========================================================================
     // WARSTWA 2: Biometria zachowania (prawdziwe zdarzenia użytkownika)
     // =========================================================================
-    function recordPointer(e) {
+    function recordSyntheticInteractionPoint(e) {
+      if (!e || typeof e.clientX !== "number") return;
       if (mousePoints.length >= 220) return;
       const now = performance.now();
-      if (now - lastMousePushTs < 14) return;
       if (entropyStartTs === null) entropyStartTs = now;
       const last = mousePoints[mousePoints.length - 1];
-      const tRel = last ? Math.max(last.t + 0.1, now - entropyStartTs) : 0;
+      const tRel = last ? Math.max(last.t + 1, now - entropyStartTs) : 0;
       mousePoints.push({ x: Math.round(e.clientX), y: Math.round(e.clientY), t: Number(tRel.toFixed(2)) });
       lastMousePushTs = now;
-      const count = mousePoints.length;
-      const pct = Math.min(100, Math.round((count / 16) * 100));
-      $("entropyBarFill").style.width = pct + "%";
-      if (!gateKey) {
-        setStep("stepEntropy", count >= 16 ? `Gotowe (${count})` : `${count}/16`, count >= 16 ? "ok" : "");
+    }
+
+    function hasEnoughEntropy() {
+      if (mousePoints.length >= MIN_ENTROPY_POINTS) {
+        const span = mousePoints[mousePoints.length - 1].t - mousePoints[0].t;
+        if (span >= 400) return true;
+      }
+      if (keyIntervals.length >= 8 && mousePoints.length >= 6) return true;
+      return false;
+    }
+
+    function recordPointer(e) {
+      if (mousePoints.length < 220) {
+        const now = performance.now();
+        if (now - lastMousePushTs >= 14) {
+          if (entropyStartTs === null) entropyStartTs = now;
+          const last = mousePoints[mousePoints.length - 1];
+          const tRel = last ? Math.max(last.t + 0.1, now - entropyStartTs) : 0;
+          mousePoints.push({ x: Math.round(e.clientX), y: Math.round(e.clientY), t: Number(tRel.toFixed(2)) });
+          lastMousePushTs = now;
+        }
+      }
+      if (!gateKey && hasEnoughEntropy()) {
+        scheduleAutoGate(180);
       }
     }
+
     window.addEventListener("pointermove", recordPointer, { passive: true });
     window.addEventListener("keydown", () => {
       const now = performance.now();
@@ -1602,14 +1872,24 @@
         if (d > 0 && d < 10000) keyIntervals.push(Number(d.toFixed(2)));
       }
       lastKeyTs = now;
+      if (!gateKey) {
+        scheduleAutoGate(450);
+      }
     }, { passive: true });
+    ["authNick", "authPass"].forEach(id => {
+      $(id).addEventListener("input", () => {
+        if (!gateKey) scheduleAutoGate(600);
+      });
+    });
 
     // =========================================================================
     // WARSTWA 3: Proof-of-Work SHA-256 (Web Crypto API)
     // =========================================================================
     async function sha256Hex(str) {
       if (!crypto || !crypto.subtle) {
-        throw new Error("Wymagany HTTPS (GitHub Pages) lub localhost dla Web Crypto SHA-256.");
+        throw new Error(prefs.lang === "en"
+          ? "HTTPS (GitHub Pages) or localhost is required for Web Crypto SHA-256."
+          : "Wymagany HTTPS (GitHub Pages) lub localhost dla Web Crypto SHA-256.");
       }
       const data = new TextEncoder().encode(str);
       const buf = await crypto.subtle.digest("SHA-256", data);
@@ -1622,7 +1902,6 @@
         const digest = await sha256Hex(`${challenge}:${nonce}`);
         if (digest.startsWith(prefix)) return { nonce, digest, attempts: i + 1 };
         if (i > 0 && i % 600 === 0) {
-          setStep("stepPow", `${i} prób...`);
           await new Promise(r => setTimeout(r, 0));
         }
       }
@@ -1630,25 +1909,27 @@
     }
 
     // =========================================================================
-    // Komunikacja z server.py (tunel Cloudflare)
+    // Komunikacja z serwerem API (zawsze bez podwójnych ukośników //api/...)
     // =========================================================================
     function normalizeTunnelUrl(raw) {
-      const trimmed = String(raw || "").trim().replace(/\/+$/, "");
-      if (!trimmed) throw new Error("Wpisz adres tunelu Cloudflare (np. https://xxx.trycloudflare.com).");
+      const trimmed = stripTrailingSlash(raw);
+      if (!trimmed) throw new Error(prefs.lang === "en" ? "Enter server URL." : "Podaj adres serwera.");
       let parsed;
-      try { parsed = new URL(trimmed); } catch { throw new Error("Nieprawidłowy adres URL serwera."); }
+      try { parsed = new URL(trimmed); } catch { throw new Error(prefs.lang === "en" ? "Invalid server URL." : "Nieprawidłowy adres URL serwera."); }
       if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-        throw new Error("Adres serwera musi zaczynać się od https:// lub http://.");
+        throw new Error(prefs.lang === "en" ? "URL must start with https:// or http://." : "Adres serwera musi zaczynać się od https:// lub http://.");
       }
-      return parsed.origin;
+      return stripTrailingSlash(parsed.origin);
     }
 
     async function apiFetch(path, options = {}, requiresGate = true) {
-      if (!apiBase) throw new Error("Najpierw podaj adres tunelu Cloudflare.");
+      const cleanBase = stripTrailingSlash(apiBase);
+      if (!cleanBase) throw new Error("Brak skonfigurowanego adresu serwera.");
+      const relPath = String(path || "").startsWith("/") ? String(path) : "/" + String(path || "");
       const headers = new Headers(options.headers || {});
       if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
       if (requiresGate) {
-        if (!gateKey) throw new Error("Brak aktywnej przepustki X-Gate-Key. Kliknij „Połącz”.");
+        if (!gateKey) throw new Error(prefs.lang === "en" ? "Connecting to server, please wait a moment." : "Trwa łączenie z serwerem — spróbuj za chwilę.");
         headers.set("X-Gate-Key", gateKey);
       }
       if (sessionToken && !headers.has("Authorization")) {
@@ -1657,7 +1938,7 @@
       if (adminPassMemory && !headers.has("X-Admin-Pass")) {
         headers.set("X-Admin-Pass", adminPassMemory);
       }
-      const res = await fetch(`${apiBase}${path}`, { ...options, headers, credentials: "omit" });
+      const res = await fetch(`${cleanBase}${relPath}`, { ...options, headers, credentials: "omit" });
       let data = null;
       try { data = await res.json(); } catch {}
       if (!res.ok) {
@@ -1670,47 +1951,76 @@
       return data;
     }
 
-    async function initGateHandshake() {
-      clearAuthAlert();
-      let origin;
-      try {
-        origin = normalizeTunnelUrl($("tunnelUrlInput").value);
-      } catch (e) {
-        showAuthAlert(e.message);
-        return false;
+    async function ensurePowPrepared(forceRefresh = false) {
+      if (!forceRefresh && preparedPow && preparedPow.expiresAt > Date.now()) {
+        return preparedPow;
       }
-      apiBase = origin;
-      prefs.tunnelUrl = origin;
-      savePrefs();
-      $("settingsTunnelDisplay").textContent = origin;
-
-      if (mousePoints.length < 14) {
-        showAuthAlert(`Poruszaj jeszcze myszką po ekranie (${mousePoints.length}/16 próbek), aby serwer zaakceptował biometrię.`, "warn");
-        return false;
-      }
-
-      const btn = $("connectGateBtn");
-      btn.disabled = true;
-      btn.textContent = "Weryfikacja...";
+      if (powInFlight) return null;
+      powInFlight = true;
       try {
-        // 1. Sprawdź dostępność serwera
+        setGateStatus("warn", prefs.lang === "en" ? "Connecting to server…" : "Łączenie z serwerem…", false);
         await apiFetch("/api/health", { method: "GET" }, false);
-
-        // 2. Pobierz wyzwanie PoW
-        setStep("stepPow", "Challenge...");
+        setGateStatus("warn", prefs.lang === "en" ? "Running security check…" : "Trwa weryfikacja bezpieczeństwa…", false);
         const chal = await apiFetch("/api/gate/challenge", { method: "GET" }, false);
-
-        // 3. Rozwiąż PoW SHA-256
         const pow = await solvePow(chal.challenge, chal.difficulty || "0000");
-        setStep("stepPow", `OK (${pow.attempts})`, "ok");
+        const ttlSec = Math.max(30, Number(chal.expires_in) || 120);
+        preparedPow = {
+          challenge: chal.challenge,
+          nonce: pow.nonce,
+          expiresAt: Date.now() + (ttlSec - 15) * 1000,
+        };
+        if (!gateKey && !hasEnoughEntropy()) {
+          setGateStatus("warn",
+            prefs.lang === "en"
+              ? "Server ready — solve the 3×3 captcha or move mouse"
+              : "Serwer gotowy — zaznacz captchę lub poruszaj myszką",
+            false
+          );
+        }
+        return preparedPow;
+      } finally {
+        powInFlight = false;
+      }
+    }
 
-        // 4. Wyślij pełny pakiet anty-botowy do POST /api/gate/init
-        const duration = Math.max(450, mousePoints[mousePoints.length - 1].t);
+    async function initGateHandshake(force = false) {
+      if (gateInFlight) return false;
+      if (gateKey && !force) return true;
+      const now = Date.now();
+      if (!force && now - lastGateAttemptTs < 2500) return false;
+
+      gateInFlight = true;
+      lastGateAttemptTs = now;
+      if (force) {
+        gateKey = "";
+        preparedPow = null;
+      }
+      try {
+        // Krok 1–3: Prefetch /api/health + /api/gate/challenge + PoW SHA-256
+        const pow = await ensurePowPrepared(force);
+        if (!pow) return false;
+
+        // Jeśli brak wystarczającej entropii ruchów — czekaj na naturalny ruch/klikanie/pisanie
+        if (!hasEnoughEntropy()) {
+          setGateStatus("warn",
+            prefs.lang === "en"
+              ? "Server ready — move mouse or click captcha tiles"
+              : "Serwer gotowy — poruszaj myszką lub kliknij kafelki",
+            false
+          );
+          return false;
+        }
+
+        // Krok 4: Wyślij pakiet anty-botowy do POST /api/gate/init
+        setGateStatus("warn", prefs.lang === "en" ? "Finalizing secure session…" : "Finalizowanie połączenia…", false);
+        const duration = mousePoints.length > 0
+          ? Math.max(450, mousePoints[mousePoints.length - 1].t)
+          : 500;
         const ptsPayload = mousePoints.slice(0, 180).map(p => [p.x, p.y, p.t]);
         const initRes = await apiFetch("/api/gate/init", {
           method: "POST",
           body: JSON.stringify({
-            challenge: chal.challenge,
+            challenge: pow.challenge,
             nonce: pow.nonce,
             gpu_renderer: detectedGpu.renderer,
             gpu_vendor: detectedGpu.vendor,
@@ -1721,24 +2031,40 @@
           }),
         }, false);
 
+        // Po sukcesie challenge został zużyty po stronie serwera
+        preparedPow = null;
         gateKey = initRes.gate_key;
         playerCode = initRes.player_code;
-        setStep("stepGate", gateKey, "ok");
-        setStep("stepEntropy", "OK", "ok");
-        showAuthAlert(`Bramka anty-botowa przeszła pomyślnie (klucz ${gateKey}). Możesz się zalogować.`, "success");
-        toast(`Połączono z serwerem (${gateKey})`, "ok");
+        setGateStatus("ok",
+          prefs.lang === "en"
+            ? `Connected to server (Key: ${gateKey})`
+            : `Połączono z serwerem (Klucz: ${gateKey})`,
+          false
+        );
         return true;
       } catch (e) {
-        setStep("stepGate", "Błąd", "err");
-        showAuthAlert(e.message || "Nie udało się połączyć z serwerem.");
+        // Challenge mógł wygasnąć lub zostać odrzucony — wyczyść, jeśli błąd 403/401/PoW
+        if (e.status === 403 && /Proof-of-Work|wygas|challenge/i.test(e.message || "")) {
+          preparedPow = null;
+        }
+        const msg = e.message || (prefs.lang === "en" ? "Could not reach server." : "Brak połączenia z serwerem.");
+        setGateStatus("err", msg, true);
         return false;
       } finally {
-        btn.disabled = false;
-        btn.textContent = t("connectGateBtn");
+        gateInFlight = false;
       }
     }
 
-    $("connectGateBtn").addEventListener("click", initGateHandshake);
+    function scheduleAutoGate(delayMs = 250) {
+      if (gateKey || gateInFlight) return;
+      if (autoRetryTimer) clearTimeout(autoRetryTimer);
+      autoRetryTimer = setTimeout(() => {
+        autoRetryTimer = null;
+        if (!gateKey) initGateHandshake(false);
+      }, delayMs);
+    }
+
+    $("gateRetryBtn").addEventListener("click", () => initGateHandshake(true));
 
     // =========================================================================
     // Logowanie, rejestracja, wylogowanie
@@ -1750,22 +2076,40 @@
         $("registerAvatarRow").classList.toggle("hidden", authMode !== "register");
         $("authSubmitBtn").textContent = authMode === "login" ? t("loginBtn") : t("registerBtn");
         clearAuthAlert();
+        scheduleAutoGate(200);
       });
     });
 
     $("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       clearAuthAlert();
-      if (!gateKey) {
-        const ok = await initGateHandshake();
-        if (!ok) return;
+
+      if (!isCaptchaSelectionValid()) {
+        markCaptchaError();
+        showAuthAlert(prefs.lang === "en"
+          ? "Please select all matching tiles in the 3×3 captcha."
+          : "Zaznacz wszystkie pasujące kafelki w weryfikacji obrazkowej 3×3.");
+        return;
       }
+
+      if (!gateKey) {
+        const ok = await initGateHandshake(false);
+        if (!ok) {
+          showAuthAlert(prefs.lang === "en"
+            ? "Could not complete server security check yet. Move your mouse slightly and try again."
+            : "Nie udało się jeszcze dokończyć weryfikacji serwera. Poruszaj chwilę myszką i spróbuj ponownie.", "warn");
+          return;
+        }
+      }
+
       const nick = $("authNick").value.trim();
       const password = $("authPass").value;
       const honeypot = $("authHoneypot").value || "";
 
       if (authMode === "register" && password.length < 8) {
-        showAuthAlert("Hasło przy rejestracji musi mieć co najmniej 8 znaków.");
+        showAuthAlert(prefs.lang === "en"
+          ? "Password must be at least 8 characters long."
+          : "Hasło przy rejestracji musi mieć co najmniej 8 znaków.");
         return;
       }
 
@@ -1795,8 +2139,9 @@
       } catch (err) {
         if (err.status === 401 && /rotacj|wygas/i.test(err.message)) {
           gateKey = "";
-          setStep("stepGate", "Wygasł", "err");
+          scheduleAutoGate(300);
         }
+        generateCaptcha();
         showAuthAlert(err.message);
       } finally {
         btn.disabled = false;
@@ -1820,6 +2165,7 @@
       currentUser = null;
       adminPassMemory = "";
       updateAdminUiState();
+      generateCaptcha();
       $("appShell").classList.add("hidden");
       $("authScreen").classList.remove("hidden");
       clearAuthAlert();
@@ -2603,7 +2949,7 @@
     function connectWebSocket() {
       disconnectWebSocket();
       if (!apiBase || !gateKey) return;
-      const wsBase = apiBase.replace(/^https:/, "wss:").replace(/^http:/, "ws:");
+      const wsBase = stripTrailingSlash(apiBase).replace(/^https:/, "wss:").replace(/^http:/, "ws:");
       const url = `${wsBase}/ws?key=${encodeURIComponent(gateKey)}`;
       $("wsStatusText").textContent = "Łączenie...";
       try {
@@ -2718,6 +3064,15 @@
       document.querySelectorAll("[data-set-quality]").forEach(b => b.classList.toggle("active", b.dataset.setQuality === prefs.quality));
       document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
       $("authSubmitBtn").textContent = authMode === "login" ? t("loginBtn") : t("registerBtn");
+      renderCaptcha();
+      if (gateKey) {
+        setGateStatus("ok",
+          prefs.lang === "en"
+            ? `Connected to server (Key: ${gateKey})`
+            : `Połączono z serwerem (Klucz: ${gateKey})`,
+          false
+        );
+      }
     }
 
     $("authThemeBtn").onclick = () => { prefs.theme = prefs.theme === "dark" ? "light" : "dark"; savePrefs(); applyPrefs(); };
@@ -2727,12 +3082,51 @@
     document.querySelectorAll("[data-set-quality]").forEach(b => b.onclick = () => { prefs.quality = b.dataset.setQuality; savePrefs(); applyPrefs(); });
     $("volumeSlider").addEventListener("input", (e) => { prefs.volume = Number(e.target.value); savePrefs(); applyPrefs(); });
     $("fpsToggle").addEventListener("change", (e) => { prefs.showFps = e.target.checked; savePrefs(); applyPrefs(); });
+
     $("reinitGateBtn").addEventListener("click", async () => {
-      if (await initGateHandshake()) connectWebSocket();
+      if (await initGateHandshake(true)) {
+        toast("Odnowiono klucz sesji Gate Key.");
+        if (currentUser) connectWebSocket();
+      } else {
+        toast("Nie udało się odnowić klucza Gate Key.", "error");
+      }
     });
-    $("changeServerBtn").addEventListener("click", () => {
-      $("appShell").classList.add("hidden");
-      $("authScreen").classList.remove("hidden");
+
+    $("saveCustomApiBtn").addEventListener("click", async () => {
+      try {
+        const cleanUrl = normalizeTunnelUrl($("settingsApiInput").value);
+        prefs.customApiUrl = cleanUrl;
+        prefs.customApiSaved = true;
+        savePrefs();
+        apiBase = cleanUrl;
+        $("settingsApiInput").value = cleanUrl;
+        $("settingsTunnelDisplay").textContent = cleanUrl;
+        toast(`Zmieniono adres serwera na ${cleanUrl}`);
+        if (await initGateHandshake(true)) {
+          if (currentUser) {
+            await loadGames();
+            connectWebSocket();
+          }
+        }
+      } catch (e) {
+        toast(e.message, "error");
+      }
+    });
+
+    $("resetDefaultApiBtn").addEventListener("click", async () => {
+      prefs.customApiUrl = "";
+      prefs.customApiSaved = false;
+      savePrefs();
+      apiBase = stripTrailingSlash(DEFAULT_API);
+      $("settingsApiInput").value = apiBase;
+      $("settingsTunnelDisplay").textContent = apiBase;
+      toast("Przywrócono domyślny serwer.");
+      if (await initGateHandshake(true)) {
+        if (currentUser) {
+          await loadGames();
+          connectWebSocket();
+        }
+      }
     });
 
     // Escape zamyka modale
@@ -2756,12 +3150,15 @@
     }
     requestAnimationFrame(fpsLoop);
 
-    // Start
-    if (apiBase) $("tunnelUrlInput").value = apiBase;
+    // Start: automatycznie uruchom bramkę anty-botową w tle
+    $("settingsTunnelDisplay").textContent = apiBase;
+    $("settingsApiInput").value = apiBase;
     initGpuStatus();
+    generateCaptcha();
     initCoverPickers();
     applyPrefs();
     renderEditor();
+    initGateHandshake(false);
   })();
   </script>
 </body>
