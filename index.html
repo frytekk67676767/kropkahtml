@@ -2069,12 +2069,53 @@
     // =========================================================================
     // Logowanie, rejestracja, wylogowanie
     // =========================================================================
+    // Cooldown 5 s po błędnej captchy lub błędnym haśle (uzupełnia blokadę 30 s / 3 próby na serwerze)
+    let authCooldownUntil = 0;
+    let authCooldownTimer = null;
+
+    function getAuthSubmitBaseLabel() {
+      return authMode === "login" ? t("loginBtn") : t("registerBtn");
+    }
+
+    function updateAuthCooldownUi() {
+      const btn = $("authSubmitBtn");
+      const remainMs = authCooldownUntil - Date.now();
+      if (remainMs > 0) {
+        const sec = Math.ceil(remainMs / 1000);
+        btn.disabled = true;
+        btn.textContent = prefs.lang === "en" ? `Wait ${sec} s…` : `Odczekaj ${sec} s…`;
+        return true;
+      }
+      if (authCooldownTimer) {
+        clearInterval(authCooldownTimer);
+        authCooldownTimer = null;
+      }
+      btn.disabled = false;
+      btn.textContent = getAuthSubmitBaseLabel();
+      return false;
+    }
+
+    function startAuthCooldown(seconds = 5) {
+      const dur = Math.max(1, Number(seconds) || 5);
+      authCooldownUntil = Math.max(authCooldownUntil, Date.now() + dur * 1000);
+      if (authCooldownTimer) clearInterval(authCooldownTimer);
+      updateAuthCooldownUi();
+      authCooldownTimer = setInterval(updateAuthCooldownUi, 250);
+    }
+
+    function extractRetrySeconds(err, fallback = 5) {
+      const m = String(err && err.message || "").match(/Retry-After:\s*(\d+)/i);
+      return m ? Math.max(fallback, Number(m[1])) : fallback;
+    }
+
     document.querySelectorAll(".auth-tab").forEach(tab => {
       tab.addEventListener("click", () => {
         authMode = tab.dataset.authMode;
         document.querySelectorAll(".auth-tab").forEach(b => b.classList.toggle("active", b === tab));
         $("registerAvatarRow").classList.toggle("hidden", authMode !== "register");
-        $("authSubmitBtn").textContent = authMode === "login" ? t("loginBtn") : t("registerBtn");
+        if (!updateAuthCooldownUi()) {
+          $("authSubmitBtn").textContent = getAuthSubmitBaseLabel();
+        }
         clearAuthAlert();
         scheduleAutoGate(200);
       });
@@ -2082,13 +2123,16 @@
 
     $("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (updateAuthCooldownUi()) return;
       clearAuthAlert();
 
       if (!isCaptchaSelectionValid()) {
         markCaptchaError();
+        generateCaptcha();
+        startAuthCooldown(5);
         showAuthAlert(prefs.lang === "en"
-          ? "Please select all matching tiles in the 3×3 captcha."
-          : "Zaznacz wszystkie pasujące kafelki w weryfikacji obrazkowej 3×3.");
+          ? "Incorrect 3×3 captcha. Please wait 5 seconds and try again."
+          : "Nieprawidłowa captcha 3×3. Odczekaj 5 sekund i spróbuj ponownie.");
         return;
       }
 
@@ -2134,6 +2178,7 @@
         sessionToken = data.token;
         currentUser = { nick: data.nick, kropki: data.kropki, avatar: data.avatar || { color: "#0f766e", symbol: "dot", bio: "" } };
         $("authPass").value = "";
+        authCooldownUntil = 0;
         enterApp();
         toast(authMode === "register" ? `Konto utworzone! +${data.kropki} Kropek` : `Zalogowano jako ${data.nick}`);
       } catch (err) {
@@ -2142,9 +2187,12 @@
           scheduleAutoGate(300);
         }
         generateCaptcha();
+        if (err.status === 401 || err.status === 429) {
+          startAuthCooldown(err.status === 429 ? extractRetrySeconds(err, 5) : 5);
+        }
         showAuthAlert(err.message);
       } finally {
-        btn.disabled = false;
+        updateAuthCooldownUi();
       }
     });
 
@@ -2789,8 +2837,38 @@
       if (!unlocked) $("adminAlert").classList.add("hidden");
     }
 
+    let adminCooldownUntil = 0;
+    let adminCooldownTimer = null;
+
+    function updateAdminCooldownUi() {
+      const btn = $("adminUnlockBtn");
+      const remainMs = adminCooldownUntil - Date.now();
+      if (remainMs > 0) {
+        const sec = Math.ceil(remainMs / 1000);
+        btn.disabled = true;
+        btn.textContent = prefs.lang === "en" ? `Wait ${sec} s…` : `Odczekaj ${sec} s…`;
+        return true;
+      }
+      if (adminCooldownTimer) {
+        clearInterval(adminCooldownTimer);
+        adminCooldownTimer = null;
+      }
+      btn.disabled = false;
+      btn.textContent = prefs.lang === "en" ? "Verify and unlock" : "Zweryfikuj i odblokuj";
+      return false;
+    }
+
+    function startAdminCooldown(seconds = 5) {
+      const dur = Math.max(1, Number(seconds) || 5);
+      adminCooldownUntil = Math.max(adminCooldownUntil, Date.now() + dur * 1000);
+      if (adminCooldownTimer) clearInterval(adminCooldownTimer);
+      updateAdminCooldownUi();
+      adminCooldownTimer = setInterval(updateAdminCooldownUi, 250);
+    }
+
     $("adminLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (updateAdminCooldownUi()) return;
       $("adminAlert").classList.add("hidden");
       const pass = $("adminPassInput").value;
       const btn = $("adminUnlockBtn");
@@ -2802,15 +2880,19 @@
         }, true);
         adminPassMemory = pass;
         $("adminPassInput").value = "";
+        adminCooldownUntil = 0;
         updateAdminUiState();
         toast("Panel administratora odblokowany.");
         await loadAdminGames();
       } catch (err) {
         adminPassMemory = "";
+        if (err.status === 401 || err.status === 403 || err.status === 429) {
+          startAdminCooldown(err.status === 429 ? extractRetrySeconds(err, 5) : 5);
+        }
         $("adminAlert").textContent = err.message;
         $("adminAlert").classList.remove("hidden");
       } finally {
-        btn.disabled = false;
+        updateAdminCooldownUi();
       }
     });
 
@@ -3063,7 +3145,10 @@
       document.querySelectorAll("[data-set-lang]").forEach(b => b.classList.toggle("active", b.dataset.setLang === prefs.lang));
       document.querySelectorAll("[data-set-quality]").forEach(b => b.classList.toggle("active", b.dataset.setQuality === prefs.quality));
       document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
-      $("authSubmitBtn").textContent = authMode === "login" ? t("loginBtn") : t("registerBtn");
+      if (!updateAuthCooldownUi()) {
+        $("authSubmitBtn").textContent = getAuthSubmitBaseLabel();
+      }
+      updateAdminCooldownUi();
       renderCaptcha();
       if (gateKey) {
         setGateStatus("ok",
