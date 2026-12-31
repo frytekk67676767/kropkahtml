@@ -421,7 +421,7 @@ React keys must be passed directly to JSX without using spread:
     let correct = new Set();
     let tiles = items.map((it, idx) => { if (it.ok) correct.add(idx); return { index: idx, shape: it.shape, rotation: (Math.random() - 0.5) * 0.4, color: pr[Math.floor(Math.random() * pr.length)], noiseSeed: Math.floor(Math.random() * 900) + 17 }; });
     setGrid({ target, tiles, correct });
-    setSel(new Set());
+    setSel(new Set());window.__dhCaptchaOk=false;
     if (e) e(false);
   }, [e]);
   let prevR = l.useRef(t);
@@ -437,7 +437,7 @@ React keys must be passed directly to JSX without using spread:
     setSel(next);
     let ok = next.size === grid.correct.size;
     if (ok) for (let x of next) if (!grid.correct.has(x)) ok = false;
-    if (e) e(ok);
+    window.__dhCaptchaOk=ok;if (e) e(ok);
   };
   return O.jsxDEV("div", {
     className: "rounded-xl border p-3",
@@ -674,6 +674,20 @@ React keys must be passed directly to JSX without using spread:
       gBtn.textContent = "Graj jako gość (brak multiplayer i czatu)";
       gBtn.style.cssText = "background:none;border:none;color:var(--muted,#9ca3af);font-size:13px;font-weight:700;cursor:pointer;padding:4px 8px;";
       gBtn.onclick = function() {
+        if (!window.__dhCaptchaOk) {
+          var err = document.getElementById("dh-guest-cap-err");
+          if (!err) {
+            err = document.createElement("p");
+            err.id = "dh-guest-cap-err";
+            err.style.cssText = "color:#f87171;font-size:12px;font-weight:700;margin-top:6px;";
+            wrap.appendChild(err);
+          }
+          err.textContent = "Rozwiąż najpierw zagadkę z kształtami, aby wejść jako gość!";
+          var refBtn = dlg.querySelector("button[title*=zagadk], button[aria-label*=Odśwież]");
+          if (refBtn) refBtn.click();
+          return;
+        }
+        window.__dhCaptchaOk = false;
         sessionStorage.setItem("dh_guest_mode", "1");
         document.body.classList.add("dh-unlocked");
         if (closeBtn) closeBtn.click();
