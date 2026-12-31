@@ -5,7 +5,7 @@
 (function() {
   var APP_VER = "v2.5-secure";
   window.__dhActiveWs = null;
-  window.__dhToken = "";
+  window.__dhToken = localStorage.getItem("dh_live_tok") || "";
 
   function scanStorage() {
     var stores = [];
@@ -58,7 +58,7 @@
       }
       init.headers = h;
       return origFetch.call(this, input, init).then(function(res) {
-        if (res.status === 401) { try { localStorage.clear(); sessionStorage.clear(); } catch(e) {} }
+        if (res.status === 401) { window.__dhToken = ""; try { localStorage.removeItem("dh_live_tok"); } catch(e) {} }
         if (res.status === 426) {
           location.reload();
           return res;
@@ -67,7 +67,7 @@
           var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
           if ((url.indexOf("/api/login") !== -1 || url.indexOf("/api/register") !== -1 || url.indexOf("/api/me") !== -1) && res.ok) {
             res.clone().json().then(function(data) {
-              if (data && data.token) window.__dhToken = String(data.token).trim();
+              if (data && data.token) { window.__dhToken = String(data.token).trim(); try { localStorage.setItem("dh_live_tok", window.__dhToken); } catch(e) {} }
               window.__dhSyncAuth();
             }).catch(function() {});
           }
