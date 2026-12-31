@@ -1,15 +1,11 @@
 <!doctype html>
 <html lang="pl" data-theme="emerald">
   <head>
-<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
-<meta http-equiv="Pragma" content="no-cache" />
-<meta http-equiv="Expires" content="0" />
 <script id="dh-ver-guard">
 (function() {
   var APP_VER = "v2.5-secure";
   window.__dhActiveWs = null;
   window.__dhToken = "";
-  window.__dhNick = "";
 
   function scanStorage() {
     var stores = [];
@@ -21,19 +17,14 @@
         var k = store.key(i) || "";
         var val = store.getItem(k) || "";
         if (!val) continue;
-        // Szukaj JSON z tokenem i nickiem (np. dh_session / dothtml_auth)
         if (val.charAt(0) === "{") {
           try {
             var o = JSON.parse(val);
             if (o && o.token && typeof o.token === "string" && o.token.length > 15) {
               window.__dhToken = o.token.trim();
             }
-            if (o && o.nick && typeof o.nick === "string" && o.nick.length >= 3) {
-              window.__dhNick = o.nick.trim();
-            }
           } catch(e) {}
         }
-        // Lub czysty token JWT / hex-token
         var m = /(eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+)/.exec(val);
         if (m) window.__dhToken = m[1];
         if (!window.__dhToken && (k.indexOf("token") !== -1 || k.indexOf("session") !== -1) && val.length >= 20 && val.length <= 256 && val.indexOf("{") === -1) {
@@ -66,13 +57,16 @@
         window.__dhSyncAuth();
       }
       init.headers = h;
-      return origFetch.call(this, input, init).then(function(r){ if(r.status===426){ location.reload(); } return r; }).then(function(r){ if(r.status===426){ location.reload(); } return r; }).then(function(r){ if(r.status===426){ location.reload(); } return r; }).then(function(res) {
+      return origFetch.call(this, input, init).then(function(res) {
+        if (res.status === 426) {
+          location.reload();
+          return res;
+        }
         try {
           var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
           if ((url.indexOf("/api/login") !== -1 || url.indexOf("/api/register") !== -1 || url.indexOf("/api/me") !== -1) && res.ok) {
             res.clone().json().then(function(data) {
               if (data && data.token) window.__dhToken = String(data.token).trim();
-              if (data && data.nick) window.__dhNick = String(data.nick).trim();
               window.__dhSyncAuth();
             }).catch(function() {});
           }
@@ -98,7 +92,7 @@
         ws.send = function(payload) {
           window.__dhSyncAuth();
           try {
-            if (typeof payload === "string" && payload.indexOf(""type":"move"") !== -1) {
+            if (typeof payload === "string" && payload.indexOf("\"type\":\"move\"") !== -1) {
               var now = Date.now();
               if (now - lastMoveAt < 60) return;
               lastMoveAt = now;
@@ -108,15 +102,12 @@
         };
         ws.addEventListener("open", function() {
           window.__dhSyncAuth();
-          setTimeout(window.__dhSyncAuth, 150);
-          setTimeout(window.__dhSyncAuth, 600);
+          setTimeout(window.__dhSyncAuth, 200);
         });
         ws.addEventListener("message", function(ev) {
           try {
             var d = JSON.parse(ev.data);
-            if (d && d.type === "welcome") {
-              window.__dhSyncAuth();
-            }
+            if (d && d.type === "welcome") window.__dhSyncAuth();
           } catch(e) {}
         });
       }
@@ -125,50 +116,13 @@
     window.WebSocket.prototype = OrigWS.prototype;
   }
 
-  
-  setInterval(function() {
-    window.__dhSyncAuth();
-    // Pobierz nick bezpośrednio z przycisku profilu na górnym pasku (np. FRYTEKk)
-    var topNick = "";
-    var skip = ["Główna","Home","Gry","Games","Ranking","Leaderboard","Edytor","Editor","Czat","Chat","Ustawienia","Settings","Zaloguj się","Log in","PL","EN","🌐 PL","🌐 EN"];
-    var hBtns = document.querySelectorAll("header button");
-    for (var i = 0; i < hBtns.length; i++) {
-      var t = (hBtns[i].textContent || "").trim();
-      if (t.length >= 3 && t.length <= 24 && skip.indexOf(t) === -1 && t.indexOf("Kropek") === -1 && !/^\d+\s*K$/.test(t)) {
-        topNick = t;
-        break;
-      }
-    }
-    if (!topNick) return;
-
-    // Podmień własny wpis "Gość-XXXX (Ty)" na liście Online oraz podpis "Gość-XXXX" pod Twoją kropką na radarze
-    var myGuestId = "";
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
-    var n;
-    while ((n = walker.nextNode())) {
-      var val = n.nodeValue || "";
-      var m = /(?:Gość|Guest)-(\d{4})\s*\((?:Ty|You)\)/.exec(val);
-      if (m) {
-        myGuestId = m[1];
-        n.nodeValue = val.replace(/(?:Gość|Guest)-\d{4}/, topNick);
-      }
-    }
-    if (myGuestId) {
-      var w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
-      var n2;
-      while ((n2 = w2.nextNode())) {
-        var v2 = (n2.nodeValue || "").trim();
-        if (v2 === "Gość-" + myGuestId || v2 === "Guest-" + myGuestId) {
-          n2.nodeValue = topNick;
-        }
-      }
-    }
-  }, 300);
-
+  setInterval(window.__dhSyncAuth, 400);
 })();
 </script>
-
-    <meta charset="UTF-8" />
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>.html — Kropka HTML</title>
     <meta
