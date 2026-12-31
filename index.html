@@ -94,8 +94,16 @@
       if (u.indexOf("/ws") !== -1) {
         window.__dhActiveWs = ws;
         var origSend = ws.send.bind(ws);
+        var lastMoveAt = 0;
         ws.send = function(payload) {
           window.__dhSyncAuth();
+          try {
+            if (typeof payload === "string" && payload.indexOf(""type":"move"") !== -1) {
+              var now = Date.now();
+              if (now - lastMoveAt < 60) return;
+              lastMoveAt = now;
+            }
+          } catch(e) {}
           return origSend(payload);
         };
         ws.addEventListener("open", function() {
