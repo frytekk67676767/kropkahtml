@@ -1,6 +1,35 @@
 <!doctype html>
 <html lang="pl" data-theme="emerald">
   <head>
+<script id="dh-ver-guard">
+(function() {
+  var APP_VER = "v2.5-secure";
+  var origFetch = window.fetch;
+  if (origFetch && !window.__dhVerFetch) {
+    window.__dhVerFetch = true;
+    window.fetch = function(input, init) {
+      init = init || {};
+      var h = new Headers(init.headers || {});
+      h.set("X-App-Version", APP_VER);
+      init.headers = h;
+      return origFetch.call(this, input, init);
+    };
+  }
+  var OrigWS = window.WebSocket;
+  if (OrigWS && !window.__dhVerWs) {
+    window.__dhVerWs = true;
+    window.WebSocket = function(url, protocols) {
+      var u = String(url);
+      if (u.indexOf("/ws") !== -1 && u.indexOf("v=") === -1) {
+        u += (u.indexOf("?") === -1 ? "?" : "&") + "v=" + APP_VER;
+      }
+      return protocols ? new OrigWS(u, protocols) : new OrigWS(u);
+    };
+    window.WebSocket.prototype = OrigWS.prototype;
+  }
+})();
+</script>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>.html — Kropka HTML</title>
@@ -265,35 +294,7 @@ You might need to use a local HTTP server (instead of file://): https://react.de
   <meta charset="UTF-8" />
   <title>Moja gra .html</title>
   <link rel="stylesheet" href="style.css" />
-<script src="/_aistudio-iframe.js?v=b4dec409"><\/script><script id="dh-ver-guard">
-(function() {
-  var APP_VER = "v2.5-secure";
-  var origFetch = window.fetch;
-  if (origFetch && !window.__dhVerFetch) {
-    window.__dhVerFetch = true;
-    window.fetch = function(input, init) {
-      init = init || {};
-      var h = new Headers(init.headers || {});
-      h.set("X-App-Version", APP_VER);
-      init.headers = h;
-      return origFetch.call(this, input, init);
-    };
-  }
-  var OrigWS = window.WebSocket;
-  if (OrigWS && !window.__dhVerWs) {
-    window.__dhVerWs = true;
-    window.WebSocket = function(url, protocols) {
-      var u = String(url);
-      if (u.indexOf("/ws") !== -1 && u.indexOf("v=") === -1) {
-        u += (u.indexOf("?") === -1 ? "?" : "&") + "v=" + APP_VER;
-      }
-      return protocols ? new OrigWS(u, protocols) : new OrigWS(u);
-    };
-    window.WebSocket.prototype = OrigWS.prototype;
-  }
-})();
-</script>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"><\/script></head>
 <body>
   <main class="card">
     <h1>Łowca Kropek</h1>
