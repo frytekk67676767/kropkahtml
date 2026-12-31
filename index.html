@@ -5,20 +5,24 @@
 (function() {
   var APP_VER = "v2.5-secure";
   window.__dhActiveWs = null;
-  window.__dhToken = "";
+  window.__dhToken = sessionStorage.getItem("dh_live_tok") || "";
   window.__dhWelcomeNick = "";
 
   function findStoredToken() {
     if (window.__dhToken) return window.__dhToken;
     var stores = [];
-    try { stores.push(localStorage); } catch(e) {}
     try { stores.push(sessionStorage); } catch(e) {}
+    try { stores.push(localStorage); } catch(e) {}
     for (var st = 0; st < stores.length; st++) {
       var store = stores[st];
       for (var i = 0; i < store.length; i++) {
         var val = store.getItem(store.key(i)) || "";
         var m = /(eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+)/.exec(val);
         if (m) { window.__dhToken = m[1]; return m[1]; }
+        if (val.length >= 24 && val.length <= 256 && /^[a-zA-Z0-9._-]+$/.test(val) && (store.key(i) || "").toLowerCase().indexOf("tok") !== -1) {
+          window.__dhToken = val;
+          return val;
+        }
       }
     }
     return "";
@@ -41,12 +45,27 @@
       var h = new Headers(init.headers || {});
       h.set("X-App-Version", APP_VER);
       var authH = h.get("Authorization") || "";
-      if (authH.indexOf("Bearer ") === 0 && authH.length > 20) {
+      if (authH.indexOf("Bearer ") === 0 && authH.length > 15) {
         window.__dhToken = authH.slice(7).trim();
+        try { sessionStorage.setItem("dh_live_tok", window.__dhToken); } catch(e) {}
         window.__dhSyncAuth();
       }
       init.headers = h;
-      return origFetch.call(this, input, init);
+      return origFetch.call(this, input, init).then(function(res) {
+        try {
+          var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+          if ((url.indexOf("/api/login") !== -1 || url.indexOf("/api/register") !== -1 || url.indexOf("/api/me") !== -1) && res.ok) {
+            res.clone().json().then(function(data) {
+              if (data && data.token) {
+                window.__dhToken = String(data.token).trim();
+                try { sessionStorage.setItem("dh_live_tok", window.__dhToken); } catch(e) {}
+                window.__dhSyncAuth();
+              }
+            }).catch(function() {});
+          }
+        } catch(e) {}
+        return res;
+      });
     };
   }
 
@@ -63,8 +82,8 @@
         window.__dhActiveWs = ws;
         ws.addEventListener("open", function() {
           window.__dhSyncAuth();
-          setTimeout(window.__dhSyncAuth, 250);
-          setTimeout(window.__dhSyncAuth, 1000);
+          setTimeout(window.__dhSyncAuth, 200);
+          setTimeout(window.__dhSyncAuth, 800);
         });
         ws.addEventListener("message", function(ev) {
           try {
@@ -81,7 +100,7 @@
     window.WebSocket.prototype = OrigWS.prototype;
   }
 
-  setInterval(window.__dhSyncAuth, 400);
+  setInterval(window.__dhSyncAuth, 300);
 })();
 </script>
 
