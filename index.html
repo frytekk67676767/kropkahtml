@@ -495,36 +495,63 @@ React keys must be passed directly to JSX without using spread:
     <div id="root"></div>
   <script id="dh-guest-bridge">
 (function() {
-  var origFetch = window.fetch;
-  if (origFetch && !window.__dhFetchHooked) {
-    window.__dhFetchHooked = true;
-    window.fetch = function(input, init) {
-      try {
-        if (init && init.headers) {
-          var gk = init.headers["X-Gate-Key"] || init.headers["x-gate-key"];
-          if (gk && /^\d{6}-/.test(String(gk))) {
-            sessionStorage.setItem("dh_gate_key", String(gk));
-          }
+  var activeWs = null;
+  var lastAuthedToken = "";
+  var serverWelcomeNick = "";
+
+  function getAuthToken() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var v = localStorage.getItem(localStorage.key(i)) || "";
+        if (v.indexOf("eyJ") === 0 && v.length > 40) return v.trim();
+        if (v.indexOf("\"token\":\"eyJ") !== -1) {
+          var obj = JSON.parse(v);
+          if (obj && obj.token) return String(obj.token).trim();
         }
-      } catch(e) {}
-      return origFetch.apply(this, arguments).then(function(res) {
-        try {
-          var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
-          if (url.indexOf("/api/gate/init") !== -1 && res.ok) {
-            res.clone().json().then(function(data) {
-              var k = data && (data.gate_key || data.key);
-              if (k && /^\d{6}-/.test(String(k))) {
-                sessionStorage.setItem("dh_gate_key", String(k));
-              }
-            }).catch(function() {});
-          }
-        } catch(e) {}
-        return res;
-      });
+      }
+    } catch(e) {}
+    return "";
+  }
+
+  function syncWsAuth(ws) {
+    if (!ws || ws.readyState !== 1) return;
+    var tok = getAuthToken();
+    if (tok && ws.__dhSentToken !== tok) {
+      ws.__dhSentToken = tok;
+      try { ws.send(JSON.stringify({ type: "auth", token: tok })); } catch(e) {}
+    }
+  }
+
+  // Przechwyć WebSocket, aby zsynchronizować nick z serwerem (Gość oraz zalogowany)
+  var OrigWS = window.WebSocket;
+  if (OrigWS && !window.__dhWsHooked) {
+    window.__dhWsHooked = true;
+    window.WebSocket = function(url, protocols) {
+      var ws = protocols ? new OrigWS(url, protocols) : new OrigWS(url);
+      if (String(url).indexOf("/ws") !== -1) {
+        activeWs = ws;
+        ws.addEventListener("open", function() {
+          syncWsAuth(ws);
+        });
+        ws.addEventListener("message", function(ev) {
+          try {
+            var d = JSON.parse(ev.data);
+            if (d && d.type === "welcome" && d.nick) {
+              serverWelcomeNick = String(d.nick);
+              syncWsAuth(ws);
+            }
+          } catch(e) {}
+        });
+      }
+      return ws;
     };
+    window.WebSocket.prototype = OrigWS.prototype;
   }
 
   function getGuestTag() {
+    if (serverWelcomeNick && serverWelcomeNick.indexOf("Gość-") === 0) {
+      return serverWelcomeNick;
+    }
     var sources = [];
     try {
       sources.push(sessionStorage.getItem("dh_gate_key") || "");
@@ -539,12 +566,7 @@ React keys must be passed directly to JSX without using spread:
   }
 
   function isLoggedIn() {
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var v = localStorage.getItem(localStorage.key(i)) || "";
-        if (v.indexOf("eyJ") === 0) return true;
-      }
-    } catch(e) {}
+    if (getAuthToken()) return true;
     var btns = document.querySelectorAll("header button");
     for (var j = 0; j < btns.length; j++) {
       if ((btns[j].textContent || "").trim() === "Zaloguj się") return false;
@@ -582,6 +604,10 @@ React keys must be passed directly to JSX without using spread:
   function tick() {
     var logged = isLoggedIn();
     var guest = !logged && sessionStorage.getItem("dh_guest_mode") === "1";
+
+    if (logged && activeWs) {
+      syncWsAuth(activeWs);
+    }
 
     if (logged || guest) {
       document.body.classList.add("dh-unlocked");
