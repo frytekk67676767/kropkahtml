@@ -277,6 +277,7 @@ You might need to use a local HTTP server (instead of file://): https://react.de
     </div>
   </main>
   <script src="game.js"><\/script>
+
 </body>
 </html>`,"style.css":`body {
   margin: 0; min-height: 100vh; display: grid; place-items: center;
@@ -484,5 +485,70 @@ React keys must be passed directly to JSX without using spread:
   </head>
   <body>
     <div id="root"></div>
-  </body>
+  <script id="dh-guest-bridge">
+(function() {
+  function isLoggedIn() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var v = localStorage.getItem(localStorage.key(i)) || "";
+        if (v.indexOf("eyJ") === 0) return true;
+      }
+    } catch(e) {}
+    var btns = document.querySelectorAll("header button");
+    for (var j = 0; j < btns.length; j++) {
+      if ((btns[j].textContent || "").trim() === "Zaloguj się") return false;
+    }
+    return btns.length > 0;
+  }
+
+  function tick() {
+    var logged = isLoggedIn();
+    var guest = !logged && sessionStorage.getItem("dh_guest_mode") === "1";
+
+    var all = document.querySelectorAll("div, aside, section");
+    for (var i = 0; i < all.length; i++) {
+      var txt = all[i].textContent || "";
+      if (txt.indexOf("Czat na żywo") !== -1 && all[i].clientHeight > 120 && all[i].clientHeight < 650 && all[i].clientWidth < 450) {
+        all[i].style.display = logged ? "" : "none";
+        break;
+      }
+    }
+
+    var dlg = document.querySelector("[role=dialog]");
+    if (!logged && !guest && !dlg) {
+      var btns = document.querySelectorAll("button");
+      for (var k = 0; k < btns.length; k++) {
+        if ((btns[k].textContent || "").trim() === "Zaloguj się") {
+          btns[k].click();
+          return;
+        }
+      }
+    }
+    if (!dlg) return;
+
+    var closeBtn = dlg.querySelector("button[aria-label*=Zamknij]");
+    if (closeBtn) closeBtn.style.display = "none";
+
+    var form = dlg.querySelector("form");
+    if (form && !document.getElementById("dh-modal-guest-link")) {
+      var wrap = document.createElement("div");
+      wrap.style.cssText = "text-align:center;margin-top:10px;";
+      var gBtn = document.createElement("button");
+      gBtn.id = "dh-modal-guest-link";
+      gBtn.type = "button";
+      gBtn.textContent = "Graj jako gość (brak multiplayer i czatu)";
+      gBtn.style.cssText = "background:none;border:none;color:var(--muted,#9ca3af);font-size:13px;font-weight:700;cursor:pointer;padding:4px 8px;";
+      gBtn.onclick = function() {
+        sessionStorage.setItem("dh_guest_mode", "1");
+        if (closeBtn) closeBtn.click();
+      };
+      wrap.appendChild(gBtn);
+      form.appendChild(wrap);
+    }
+  }
+
+  setInterval(tick, 200);
+})();
+</script>
+</body>
 </html>
