@@ -1060,7 +1060,7 @@ setTimeout(applyTranslations, 80);
       var mTxt = mainEl.textContent || "";
       var isChatView = mTxt.indexOf("Czat na żywo") !== -1 || mTxt.indexOf("Live Chat") !== -1;
       var lockBox = document.getElementById("dh-chat-guest-lock");
-      if (!logged && isChatView) {
+      if (false && !logged && isChatView) {
         Array.from(mainEl.children).forEach(function(ch) {
           if (ch.id !== "dh-chat-guest-lock") ch.style.display = "none";
         });
