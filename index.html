@@ -396,7 +396,7 @@ React keys must be passed directly to JSX without using spread:
     for (let k = cnt; k < 9; k++) items.push({ shape: others[Math.floor(Math.random() * others.length)].id, ok: false });
     for (let k = items.length - 1; k > 0; k--) { let j = Math.floor(Math.random() * (k + 1)); [items[k], items[j]] = [items[j], items[k]]; }
     let correct = new Set();
-    let tiles = items.map((it, idx) => { if (it.ok) correct.add(idx); return { index: idx, shape: it.shape, rotation: (Math.random() - 0.5) * 0.4, color: ar[Math.floor(Math.random() * ar.length)], noiseSeed: Math.floor(Math.random() * 900) + 17 }; });
+    let tiles = items.map((it, idx) => { if (it.ok) correct.add(idx); return { index: idx, shape: it.shape, rotation: (Math.random() - 0.5) * 0.4, color: pr[Math.floor(Math.random() * pr.length)], noiseSeed: Math.floor(Math.random() * 900) + 17 }; });
     return { target, tiles, correct };
   });
   let [sel, setSel] = l.useState(() => new Set());
@@ -410,7 +410,7 @@ React keys must be passed directly to JSX without using spread:
     for (let k = cnt; k < 9; k++) items.push({ shape: others[Math.floor(Math.random() * others.length)].id, ok: false });
     for (let k = items.length - 1; k > 0; k--) { let j = Math.floor(Math.random() * (k + 1)); [items[k], items[j]] = [items[j], items[k]]; }
     let correct = new Set();
-    let tiles = items.map((it, idx) => { if (it.ok) correct.add(idx); return { index: idx, shape: it.shape, rotation: (Math.random() - 0.5) * 0.4, color: ar[Math.floor(Math.random() * ar.length)], noiseSeed: Math.floor(Math.random() * 900) + 17 }; });
+    let tiles = items.map((it, idx) => { if (it.ok) correct.add(idx); return { index: idx, shape: it.shape, rotation: (Math.random() - 0.5) * 0.4, color: pr[Math.floor(Math.random() * pr.length)], noiseSeed: Math.floor(Math.random() * 900) + 17 }; });
     setGrid({ target, tiles, correct });
     setSel(new Set());
     if (e) e(false);
@@ -420,7 +420,7 @@ React keys must be passed directly to JSX without using spread:
   l.useEffect(() => {
     let cv = headCv.current; if (!cv) return;
     let ctx = cv.getContext("2d");
-    if (ctx) { ctx.clearRect(0, 0, cv.width, cv.height); or(ctx, grid.target.id, cv.width / 2, cv.height / 2, 13, 0, "#00b06f", false, 1); }
+    if (ctx) { ctx.clearRect(0, 0, cv.width, cv.height); mr(ctx, grid.target.id, cv.width / 2, cv.height / 2, 13, 0, "#00b06f", false, 1); }
   }, [grid.target]);
   let toggle = (idx) => {
     let next = new Set(sel);
@@ -430,44 +430,44 @@ React keys must be passed directly to JSX without using spread:
     if (ok) for (let x of next) if (!grid.correct.has(x)) ok = false;
     if (e) e(ok);
   };
-  return D.jsxDEV("div", {
+  return O.jsxDEV("div", {
     className: "rounded-xl border p-3",
     style: { background: "var(--input-bg)", borderColor: "var(--border)" },
     children: [
-      D.jsxDEV("div", {
+      O.jsxDEV("div", {
         className: "mb-2.5 flex items-center justify-between gap-2",
         children: [
-          D.jsxDEV("div", {
+          O.jsxDEV("div", {
             className: "flex items-center gap-2",
             children: [
-              D.jsxDEV("canvas", { ref: headCv, width: 34, height: 34, className: "shrink-0 rounded-lg border", style: { background: "var(--surface-2)", borderColor: "var(--border)" } }, void 0, false),
-              D.jsxDEV("div", {
+              O.jsxDEV("canvas", { ref: headCv, width: 34, height: 34, className: "shrink-0 rounded-lg border", style: { background: "var(--surface-2)", borderColor: "var(--border)" } }, void 0, false),
+              O.jsxDEV("div", {
                 children: [
-                  D.jsxDEV("p", { className: "text-xs font-semibold", style: { color: "var(--text)" }, children: ["Zaznacz wszystkie kafelki z kształtem: ", grid.target.name] }, void 0, true),
-                  D.jsxDEV("p", { className: "text-[11px]", style: { color: "var(--muted)" }, children: ["Zaznaczono: ", sel.size] }, void 0, true)
+                  O.jsxDEV("p", { className: "text-xs font-semibold", style: { color: "var(--text)" }, children: ["Zaznacz wszystkie kafelki z kształtem: ", grid.target.name] }, void 0, true),
+                  O.jsxDEV("p", { className: "text-[11px]", style: { color: "var(--muted)" }, children: ["Zaznaczono: ", sel.size] }, void 0, true)
                 ]
               }, void 0, true)
             ]
           }, void 0, true),
-          D.jsxDEV("button", {
+          O.jsxDEV("button", {
             type: "button", onClick: regen, title: "Nowa zagadka",
             className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition hover:opacity-90",
             style: { background: "var(--surface-2)", borderColor: "var(--border)", color: "var(--text-2)" },
-            children: D.jsxDEV(tn, { size: 14 }, void 0, false)
+            children: O.jsxDEV(tn, { size: 14 }, void 0, false)
           }, void 0, false)
         ]
       }, void 0, true),
-      D.jsxDEV("div", {
+      O.jsxDEV("div", {
         className: "grid grid-cols-3 gap-2",
         children: grid.tiles.map(tile => {
           let active = sel.has(tile.index);
-          return D.jsxDEV("button", {
+          return O.jsxDEV("button", {
             type: "button", onClick: () => toggle(tile.index), "aria-pressed": active,
             className: "relative h-14 overflow-hidden rounded-lg border transition",
             style: { background: active ? "var(--accent-dim)" : "var(--surface-2)", borderColor: active ? "var(--accent)" : "var(--border)", boxShadow: active ? "inset 0 0 0 1px var(--accent)" : "none" },
             children: [
-              D.jsxDEV(cr, { tile }, void 0, false),
-              active && D.jsxDEV("span", { className: "absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full", style: { background: "var(--accent)", color: "var(--accent-text)" }, children: D.jsxDEV(at, { size: 10, strokeWidth: 3 }, void 0, false) }, void 0, false)
+              O.jsxDEV(gr, { tile }, void 0, false),
+              active && O.jsxDEV("span", { className: "absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full", style: { background: "var(--accent)", color: "var(--accent-text)" }, children: O.jsxDEV(at, { size: 10, strokeWidth: 3 }, void 0, false) }, void 0, false)
             ]
           }, tile.index, true);
         })
