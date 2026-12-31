@@ -114,7 +114,46 @@
     window.WebSocket.prototype = OrigWS.prototype;
   }
 
-  setInterval(window.__dhSyncAuth, 350);
+  
+  setInterval(function() {
+    window.__dhSyncAuth();
+    // Pobierz nick bezpośrednio z przycisku profilu na górnym pasku (np. FRYTEKk)
+    var topNick = "";
+    var skip = ["Główna","Home","Gry","Games","Ranking","Leaderboard","Edytor","Editor","Czat","Chat","Ustawienia","Settings","Zaloguj się","Log in","PL","EN","🌐 PL","🌐 EN"];
+    var hBtns = document.querySelectorAll("header button");
+    for (var i = 0; i < hBtns.length; i++) {
+      var t = (hBtns[i].textContent || "").trim();
+      if (t.length >= 3 && t.length <= 24 && skip.indexOf(t) === -1 && t.indexOf("Kropek") === -1 && !/^\d+\s*K$/.test(t)) {
+        topNick = t;
+        break;
+      }
+    }
+    if (!topNick) return;
+
+    // Podmień własny wpis "Gość-XXXX (Ty)" na liście Online oraz podpis "Gość-XXXX" pod Twoją kropką na radarze
+    var myGuestId = "";
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      var val = n.nodeValue || "";
+      var m = /(?:Gość|Guest)-(\d{4})\s*\((?:Ty|You)\)/.exec(val);
+      if (m) {
+        myGuestId = m[1];
+        n.nodeValue = val.replace(/(?:Gość|Guest)-\d{4}/, topNick);
+      }
+    }
+    if (myGuestId) {
+      var w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+      var n2;
+      while ((n2 = w2.nextNode())) {
+        var v2 = (n2.nodeValue || "").trim();
+        if (v2 === "Gość-" + myGuestId || v2 === "Guest-" + myGuestId) {
+          n2.nodeValue = topNick;
+        }
+      }
+    }
+  }, 300);
+
 })();
 </script>
 
