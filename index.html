@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="pl" data-theme="emerald">
   <head>
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <script id="dh-ver-guard">
 (function() {
   var APP_VER = "v2.5-secure";
@@ -63,7 +66,7 @@
         window.__dhSyncAuth();
       }
       init.headers = h;
-      return origFetch.call(this, input, init).then(function(res) {
+      return origFetch.call(this, input, init).then(function(r){ if(r.status===426){ location.reload(); } return r; }).then(function(res) {
         try {
           var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
           if ((url.indexOf("/api/login") !== -1 || url.indexOf("/api/register") !== -1 || url.indexOf("/api/me") !== -1) && res.ok) {
