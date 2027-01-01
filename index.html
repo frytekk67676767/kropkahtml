@@ -1013,21 +1013,36 @@ setTimeout(applyTranslations, 80);
 </script>
 <script id="dh-chat-fix">
 (() => {
+  let memToken = sessionStorage.getItem("dh_token") || localStorage.getItem("dh_token") || "";
+
+  function setToken(tok) {
+    if (!tok || tok.length < 20) return;
+    memToken = tok;
+    try { sessionStorage.setItem("dh_token", tok); } catch (_) {}
+    if (window.__dhActiveWs && window.__dhActiveWs.readyState === 1 && window.__dhActiveWs.__dhAuthedTok !== tok) {
+      window.__dhActiveWs.__dhAuthedTok = tok;
+      try { window.__dhActiveWs.send(JSON.stringify({ type: "auth", token: tok })); } catch (_) {}
+    }
+  }
+
   const origFetch = window.fetch;
   window.fetch = async function(input, init = {}) {
+    try {
+      const h = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+      const auth = h.get("Authorization") || "";
+      if (auth.startsWith("Bearer ")) setToken(auth.slice(7).trim());
+    } catch (_) {}
+
     const res = await origFetch.apply(this, arguments);
     const url = typeof input === "string" ? input : (input && input.url) || "";
     if (url.includes("/api/login") || url.includes("/api/register")) {
       try {
         const data = await res.clone().json();
-        if (data && data.token) {
-          sessionStorage.setItem("dh_token", data.token);
-          sessionStorage.setItem("dh_nick", data.nick || "");
-        }
+        if (data && data.token) setToken(data.token);
       } catch (_) {}
     } else if (url.includes("/api/logout")) {
-      sessionStorage.removeItem("dh_token");
-      sessionStorage.removeItem("dh_nick");
+      memToken = "";
+      try { sessionStorage.removeItem("dh_token"); } catch (_) {}
     }
     return res;
   };
@@ -1038,15 +1053,22 @@ setTimeout(applyTranslations, 80);
     try {
       if (typeof raw === "string" && raw.startsWith("{")) {
         const obj = JSON.parse(raw);
-        const tok = sessionStorage.getItem("dh_token") || "";
+        if (obj.type === "auth" && obj.token) {
+          setToken(obj.token);
+          this.__dhAuthedTok = obj.token;
+        }
         if (obj.type === "move") {
           const now = Date.now();
           if (now - lastMoveSent < 60) return;
           lastMoveSent = now;
         }
         if (obj.type === "chat") {
+          const tok = memToken || sessionStorage.getItem("dh_token") || localStorage.getItem("dh_token") || "";
           if (tok) {
-            origSend.call(this, JSON.stringify({ type: "auth", token: tok }));
+            if (this.__dhAuthedTok !== tok) {
+              this.__dhAuthedTok = tok;
+              origSend.call(this, JSON.stringify({ type: "auth", token: tok }));
+            }
             obj.token = tok;
           }
           if (typeof obj.text === "string" && obj.text.startsWith("/private ")) {
