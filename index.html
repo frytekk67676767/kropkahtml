@@ -58,7 +58,11 @@
       }
       init.headers = h;
       return origFetch.call(this, input, init).then(function(res) {
-        if (res.status === 401) { window.__dhToken = ""; try { localStorage.removeItem("dh_live_tok"); } catch(e) {} }
+        if ((typeof input === "string" ? input : (input && input.url) || "").indexOf("/api/logout") !== -1) {
+          try { sessionStorage.removeItem("dh_guest_mode"); localStorage.removeItem("dh_live_tok"); } catch(e) {}
+          setTimeout(function() { location.reload(); }, 120);
+        }
+        if (res.status === 401) { window.__dhToken = localStorage.getItem("dh_live_tok") || ""; try { localStorage.removeItem("dh_live_tok"); } catch(e) {} }
         if (res.status === 426) {
           location.reload();
           return res;
@@ -1015,7 +1019,7 @@ setTimeout(applyTranslations, 80);
       var mTxt = mainEl.textContent || "";
       var isChatView = mTxt.indexOf("Czat na żywo") !== -1 || mTxt.indexOf("Live Chat") !== -1;
       var lockBox = document.getElementById("dh-chat-guest-lock");
-      if (false && !logged && isChatView) {
+      if (!logged && isChatView) {
         Array.from(mainEl.children).forEach(function(ch) {
           if (ch.id !== "dh-chat-guest-lock") ch.style.display = "none";
         });
@@ -1077,7 +1081,7 @@ setTimeout(applyTranslations, 80);
         window.__dhCaptchaOk = false;
         sessionStorage.setItem("dh_guest_mode", "1");
         document.body.classList.add("dh-unlocked");
-        if (closeBtn) closeBtn.click();
+        location.reload();
       };
       wrap.appendChild(gBtn);
       form.appendChild(wrap);
