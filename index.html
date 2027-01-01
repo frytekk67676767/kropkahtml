@@ -394,6 +394,69 @@ You might need to use a local HTTP server (instead of file://): https://react.de
   </main>
   <script src="game.js"><\/script>
 
+<script id="dh-chat-fix">
+(() => {
+  let savedToken = "";
+  const origFetch = window.fetch;
+  window.fetch = async function(input, init = {}) {
+    const res = await origFetch.apply(this, arguments);
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    if (url.includes("/api/login") || url.includes("/api/register")) {
+      try {
+        const clone = res.clone();
+        const data = await clone.json();
+        if (data && data.token) {
+          savedToken = data.token;
+          sessionStorage.setItem("dh_token", data.token);
+          sessionStorage.setItem("dh_nick", data.nick || "");
+        }
+      } catch (_) {}
+    } else if (url.includes("/api/logout")) {
+      savedToken = "";
+      sessionStorage.removeItem("dh_token");
+      sessionStorage.removeItem("dh_nick");
+    }
+    return res;
+  };
+
+  function getToken() {
+    return savedToken || sessionStorage.getItem("dh_token") || "";
+  }
+
+  let lastMoveSent = 0;
+  const origSend = WebSocket.prototype.send;
+  WebSocket.prototype.send = function(raw) {
+    try {
+      if (typeof raw === "string" && raw.startsWith("{")) {
+        const obj = JSON.parse(raw);
+        const tok = getToken();
+        if (obj.type === "move") {
+          const now = Date.now();
+          if (now - lastMoveSent < 60) return;
+          lastMoveSent = now;
+        }
+        if (obj.type === "chat") {
+          if (tok && !this.__dhAuthed) {
+            this.__dhAuthed = true;
+            origSend.call(this, JSON.stringify({ type: "auth", token: tok }));
+          }
+          if (tok && !obj.token) obj.token = tok;
+          if (typeof obj.text === "string" && obj.text.startsWith("/private ")) {
+            const parts = obj.text.slice(9).trim().split(/\s+/);
+            const target = parts.shift();
+            const msgText = parts.join(" ");
+            if (target && msgText) {
+              return origSend.call(this, JSON.stringify({ type: "private_chat", to: target, text: msgText }));
+            }
+          }
+          return origSend.call(this, JSON.stringify(obj));
+        }
+      }
+    } catch (_) {}
+    return origSend.call(this, raw);
+  };
+})();
+</script>
 </body>
 </html>`,"style.css":`body {
   margin: 0; min-height: 100vh; display: grid; place-items: center;
