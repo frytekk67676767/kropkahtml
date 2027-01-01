@@ -2,116 +2,35 @@
 <html lang="pl" data-theme="emerald">
   <head>
 <script id="dh-ver-guard">
-(function() {
-  var APP_VER = "v2.5-secure";
-  window.__dhToken = localStorage.getItem("dh_live_tok") || "";
-
-  function findToken() {
-    if (window.__dhToken) return window.__dhToken;
-    var stores = [];
-    try { stores.push(sessionStorage); } catch(e) {}
-    try { stores.push(localStorage); } catch(e) {}
-    for (var st = 0; st < stores.length; st++) {
-      var store = stores[st];
-      for (var i = 0; i < store.length; i++) {
-        var val = store.getItem(store.key(i)) || "";
-        if (!val) continue;
-        if (val.charAt(0) === "{") {
-          try {
-            var o = JSON.parse(val);
-            if (o && o.token && o.token.length > 15) { window.__dhToken = o.token.trim(); return window.__dhToken; }
-          } catch(e) {}
-        }
-        var m = /(eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+)/.exec(val);
-        if (m) { window.__dhToken = m[1]; return m[1]; }
-        if ((store.key(i) || "").indexOf("tok") !== -1 && val.length >= 20 && val.length <= 256 && val.indexOf("{") === -1) {
-          window.__dhToken = val.replace(/^"|"$/g, "").trim();
-          return window.__dhToken;
-        }
-      }
+(() => {
+  const VER = "v2.5-secure";
+  const origFetch = window.fetch;
+  window.fetch = function(input, init = {}) {
+    const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+    headers.set("X-App-Version", VER);
+    return origFetch.call(this, input, { ...init, headers });
+  };
+  const OrigWS = window.WebSocket;
+  window.WebSocket = function(url, protocols) {
+    let u = String(url);
+    if (u.includes("/ws")) {
+      u = u.replace(/([?&])v=[^&]*/g, "$1").replace(/[?&]$/, "");
+      u += (u.includes("?") ? "&" : "?") + "v=" + VER;
     }
-    return "";
-  }
-
-  var origFetch = window.fetch;
-  if (origFetch) {
-    window.fetch = function(input, init) {
-      init = init || {};
-      var h = new Headers(init.headers || (input && input.headers) || {});
-      h.set("X-App-Version", APP_VER);
-      var authH = h.get("Authorization") || "";
-      if (authH.indexOf("Bearer ") === 0 && authH.length > 15) {
-        window.__dhToken = authH.slice(7).trim();
-        try { localStorage.setItem("dh_live_tok", window.__dhToken); } catch(e) {}
+    const ws = protocols !== undefined ? new OrigWS(u, protocols) : new OrigWS(u);
+    ws.addEventListener("open", () => {
+      const tok = sessionStorage.getItem("dh_token") || localStorage.getItem("dh_token") || "";
+      if (tok) {
+        try { ws.send(JSON.stringify({ type: "auth", token: tok })); } catch (_) {}
       }
-      init.headers = h;
-      return origFetch.call(this, input, init).then(function(res) {
-        if (res.status === 426) { location.reload(); return res; }
-        var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
-        if (url.indexOf("/api/logout") !== -1) {
-          window.__dhToken = "";
-          try { sessionStorage.removeItem("dh_guest_mode"); localStorage.removeItem("dh_live_tok"); } catch(e) {}
-          setTimeout(function() { location.reload(); }, 120);
-        }
-        if ((url.indexOf("/api/login") !== -1 || url.indexOf("/api/register") !== -1) && res.ok) {
-          res.clone().json().then(function(data) {
-            if (data && data.token) {
-              window.__dhToken = String(data.token).trim();
-              try { localStorage.setItem("dh_live_tok", window.__dhToken); } catch(e) {}
-            }
-          }).catch(function() {});
-        }
-        return res;
-      });
-    };
-  }
-
-  var OrigWS = window.WebSocket;
-  if (OrigWS) {
-    var origProtoSend = OrigWS.prototype.send;
-    var lastMoveAt = 0;
-    OrigWS.prototype.send = function(payload) {
-      var tok = findToken();
-      if (tok && this.__dhAuthed !== tok && this.readyState === 1) {
-        this.__dhAuthed = tok;
-        try { origProtoSend.call(this, JSON.stringify({ type: "auth", token: tok })); } catch(e) {}
-      }
-      if (typeof payload === "string") {
-        if (payload.indexOf("\"type\":\"move\"") !== -1) {
-          var now = Date.now();
-          if (now - lastMoveAt < 60) return;
-          lastMoveAt = now;
-        }
-        if (tok && payload.indexOf("\"type\":\"chat\"") !== -1) {
-          try {
-            var pkt = JSON.parse(payload);
-            pkt.token = tok;
-            payload = JSON.stringify(pkt);
-          } catch(e) {}
-        }
-      }
-      return origProtoSend.call(this, payload);
-    };
-
-    window.WebSocket = function(url, protocols) {
-      var u = String(url);
-      if (u.indexOf("/ws") !== -1 && u.indexOf("v=") === -1) {
-        u += (u.indexOf("?") === -1 ? "?" : "&") + "v=" + APP_VER;
-      }
-      var ws = protocols ? new OrigWS(u, protocols) : new OrigWS(u);
-      if (u.indexOf("/ws") !== -1) {
-        ws.addEventListener("open", function() {
-          var t = findToken();
-          if (t) {
-            ws.__dhAuthed = t;
-            try { origProtoSend.call(ws, JSON.stringify({ type: "auth", token: t })); } catch(e) {}
-          }
-        });
-      }
-      return ws;
-    };
-    window.WebSocket.prototype = OrigWS.prototype;
-  }
+    });
+    return ws;
+  };
+  window.WebSocket.prototype = OrigWS.prototype;
+  window.WebSocket.CONNECTING = OrigWS.CONNECTING;
+  window.WebSocket.OPEN = OrigWS.OPEN;
+  window.WebSocket.CLOSING = OrigWS.CLOSING;
+  window.WebSocket.CLOSED = OrigWS.CLOSED;
 })();
 </script>
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
@@ -1094,32 +1013,24 @@ setTimeout(applyTranslations, 80);
 </script>
 <script id="dh-chat-fix">
 (() => {
-  let savedToken = "";
   const origFetch = window.fetch;
   window.fetch = async function(input, init = {}) {
     const res = await origFetch.apply(this, arguments);
     const url = typeof input === "string" ? input : (input && input.url) || "";
     if (url.includes("/api/login") || url.includes("/api/register")) {
       try {
-        const clone = res.clone();
-        const data = await clone.json();
+        const data = await res.clone().json();
         if (data && data.token) {
-          savedToken = data.token;
           sessionStorage.setItem("dh_token", data.token);
           sessionStorage.setItem("dh_nick", data.nick || "");
         }
       } catch (_) {}
     } else if (url.includes("/api/logout")) {
-      savedToken = "";
       sessionStorage.removeItem("dh_token");
       sessionStorage.removeItem("dh_nick");
     }
     return res;
   };
-
-  function getToken() {
-    return savedToken || sessionStorage.getItem("dh_token") || "";
-  }
 
   let lastMoveSent = 0;
   const origSend = WebSocket.prototype.send;
@@ -1127,18 +1038,17 @@ setTimeout(applyTranslations, 80);
     try {
       if (typeof raw === "string" && raw.startsWith("{")) {
         const obj = JSON.parse(raw);
-        const tok = getToken();
+        const tok = sessionStorage.getItem("dh_token") || "";
         if (obj.type === "move") {
           const now = Date.now();
           if (now - lastMoveSent < 60) return;
           lastMoveSent = now;
         }
         if (obj.type === "chat") {
-          if (tok && !this.__dhAuthed) {
-            this.__dhAuthed = true;
+          if (tok) {
             origSend.call(this, JSON.stringify({ type: "auth", token: tok }));
+            obj.token = tok;
           }
-          if (tok && !obj.token) obj.token = tok;
           if (typeof obj.text === "string" && obj.text.startsWith("/private ")) {
             const parts = obj.text.slice(9).trim().split(/\s+/);
             const target = parts.shift();
